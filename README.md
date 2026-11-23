@@ -88,7 +88,7 @@ echo '{"cwd":"'$PWD'","prompt":"how did we set up the deploy last time"}' | pyth
 
 - **R.E.Q.** Required Evidence Query.
 - **C.H.E.X.** Cite History, Examine, eXecute.
-- **C.H.E.Q.** Checked History, Evidence Quality Quant. The stamp: the agent's first line is `REQ-CHEQ'd: <sessions it opened>`; `python3 scripts/reqchex.py --cheq` prints it as JSON with the quant (the count).
+- **C.H.E.Q.** Checked History, Entirety Quantified. The stamp: the agent's first line is `REQ-CHEQ'd: <sessions it opened>`; `python3 scripts/reqchex.py --cheq` prints it as JSON with the quant (the count).
 - **N.I.R.D. B.O.X.** No Improvising: Read Dots. Before Operating, eXamine. The swarm that makes every agent take a knee and start from the same dots.
 - **G.I.S.T.** Goals, In-flight, State, To-do.
 - **D.A.N.S.P.L.A.I.N.** Dan Again Narrates Something Previously Logged: A.I. Nudge (Nagging, when one is not enough).

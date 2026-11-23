@@ -7,7 +7,7 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
-- The stamp **REQ-CHEQ'd** (C.H.E.Q. = Checked History, Evidence Quality Quant): the agent's first line names the sessions it opened; `scripts/reqchex.py --cheq` prints the stamp as JSON; the animation ends on it.
+- The stamp **REQ-CHEQ'd** (C.H.E.Q. = Checked History, Entirety Quantified): the agent's first line names the sessions it opened; `scripts/reqchex.py --cheq` prints the stamp as JSON; the animation ends on it.
 
 ## [0.3.1] — 2026-11-22
 
