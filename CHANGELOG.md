@@ -3,6 +3,12 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.1] — 2026-11-22
+
+### Changed
+
+- The animation is now two acts: tool trips through the TOOL TOLL that come back empty while tokens tally, then the nudger sends the questions to AgentsView, which fires the context back; each agent acks the record before its first token.
+
 ## [0.3.0] — 2026-11-22
 
 ### Added
