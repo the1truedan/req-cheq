@@ -247,21 +247,34 @@ def prompt_block(inp):
 
 
 if __name__ == "__main__":
+    import contextlib, io
+    code, data, buf = 0, {}, io.StringIO()
+    mode = next((m for m in ("doctor", "cheq", "pretool", "gist") if "--" + m in sys.argv), "prompt")
     try:
         try:
             data = {} if ("--doctor" in sys.argv or "--text" in sys.argv or "--cheq" in sys.argv) else json.load(sys.stdin)
         except Exception:
             data = {}
-        if "--doctor" in sys.argv:
-            doctor()
-        elif "--cheq" in sys.argv:
-            cheq(data)
-        elif "--pretool" in sys.argv:
-            pretool(data)
-        elif "--gist" in sys.argv:
-            gist(data)
-        else:
-            prompt_block(data)
+        with contextlib.redirect_stdout(buf):
+            if mode == "doctor":
+                doctor()
+            elif mode == "pretool":
+                pretool(data)
+            elif mode == "cheq":
+                cheq(data)
+            elif mode == "gist":
+                gist(data)
+            else:
+                prompt_block(data)
+    except Exception:
+        code = 0
+    out = buf.getvalue(); sys.stdout.write(out)
+    try:    # ledger for reqchex_stats.py: what reached the model before its first token (time, mode, characters, session)
+        if mode in ("prompt", "gist") or (mode == "bump" and code):
+            d = os.path.expanduser("~/.cache/req-chex"); os.makedirs(d, exist_ok=True)
+            import datetime as _dt
+            with open(d + "/ledger.tsv", "a") as f:
+                f.write("\t".join([_dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"), "stop" if mode == "bump" else mode, str(len(out)), str((data or {}).get("session_id", ""))[:8]]) + "\n")
     except Exception:
         pass
-    sys.exit(0)
+    sys.exit(code)
