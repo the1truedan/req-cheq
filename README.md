@@ -1,4 +1,4 @@
-# R.E.Q.+C.H.E.X.
+# R.E.Q. + C.H.E.X.
 
 A small Claude Code plugin that makes the agent check its own session history first.
 
@@ -37,8 +37,7 @@ Check the requirements first: `python3 scripts/reqchex.py --doctor`.
 /plugin install req-chex@req-chex
 ```
 
-The repository is private, so the machine needs GitHub access to it (`gh auth login`, or git credentials).
-Start a new session. The first thing in context should be `== R.E.Q.+C.H.E.X. G.I.S.T. ==`.
+Start a new session. The first thing in context should be `== R.E.Q. + C.H.E.X. G.I.S.T. ==`.
 
 ### Grok Build, Codex, pi
 
@@ -89,10 +88,11 @@ echo '{"cwd":"'$PWD'","prompt":"how did we set up the deploy last time"}' | pyth
 
 - **R.E.Q.** Required Evidence Query.
 - **C.H.E.X.** Cite History, Examine, eXecute.
+- **N.I.R.D. B.O.X.** No Improvising: Read Dots. Before Operating, eXamine. The swarm that makes every agent take a knee and start from the same dots.
 - **G.I.S.T.** Goals, In-flight, State, To-do.
 - **D.A.N.S.P.L.A.I.N.** Dan Again Narrates Something Previously Logged: A.I. Nudge (Nagging, when one is not enough).
 
-How it came about: [docs/index.html](docs/index.html).
+How it came about: [docs/index.html](docs/index.html). The animation: [docs/nirdbox.svg](docs/nirdbox.svg), built by `python3 tools/make_nirdbox_svg.py`.
 
 ## License
 
@@ -107,3 +107,7 @@ MIT. See [LICENSE](LICENSE).
   that text leaves the machine, the same as when the agent reads a session through the MCP server.
 - A session that ends without a plain last report gives a weak G.I.S.T.
 - The hooks never block: if AgentsView does not answer, the prompt block prints nothing and the G.I.S.T. says so.
+
+---
+
+R.E.Q. + C.H.E.X. is one door in a larger µlab · © 2026 M.A.N.A.G.E.R. LLC — prepare for the care when we cannot be there

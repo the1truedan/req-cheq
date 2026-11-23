@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R.E.Q.+C.H.E.X.: the checks an agent is REQUIRED to make before it works, done for it by two hooks.
+"""R.E.Q. + C.H.E.X.: the checks an agent is REQUIRED to make before it works, done for it by two hooks.
 
 Needs a running AgentsView daemon (session history of your coding agents) and, for the agent's own follow-up
 searches, the AgentsView MCP server. Standard library only.
@@ -37,7 +37,7 @@ JOBS = os.environ.get("REQCHEX_JOBS_URL", "")
 OWNER = os.environ.get("REQCHEX_OWNER", "user")
 RECENT = int(os.environ.get("REQCHEX_RECENT", "3") or 3)
 CHEX = ("C.H.E.X. before work: (1) what just happened: open the newest session above with agentsview get_messages; "
-        "(2) agentsview search_content (hybrid) for THIS step before grep, before building, before handing the user a step; "
+        "(2) agentsview search_content (hybrid) for THIS step before grep and before handing the user a step; a new thing named in the prompt is new: build it, no does-it-exist search unless asked; "
         "(3) live job state and git state from the live source, never from a note; (4) do not ask the user what the record holds.")
 STOP = set("""about after again agent also asked been before being below both claude could does doing done each from
 have here into just like make more most much need needs only other over please really same should some such than that
@@ -89,7 +89,7 @@ def tail(sid):
 def gist(inp):
     cwd = inp.get("cwd") or os.getcwd()
     project = os.path.basename(cwd.rstrip("/"))
-    L = [f"== R.E.Q.+C.H.E.X. G.I.S.T. ({project}, from AgentsView, {dt.datetime.now():%m/%d %H:%M}) =="]
+    L = [f"== R.E.Q. + C.H.E.X. G.I.S.T. ({project}, from AgentsView, {dt.datetime.now():%m/%d %H:%M}) =="]
     try:
         for s in recent(project, inp.get("session_id"), RECENT):
             sid = s["id"]
@@ -150,7 +150,7 @@ def doctor():
     ok = lambda b: "ok     " if b else "MISSING"
     home = os.path.expanduser("~")
     here = os.path.abspath(__file__)
-    print("R.E.Q.+C.H.E.X. doctor")
+    print("R.E.Q. + C.H.E.X. doctor")
     print(f"  {ok(sys.version_info >= (3, 8))} python3 {sys.version.split()[0]}")
     print(f"  {ok(shutil.which('git'))} git")
     try:
@@ -171,7 +171,7 @@ def doctor():
             ("Grok Build", [".grok/config.toml"], [".grok/hooks/req-chex.json"]),
             ("Codex", [".codex/config.toml"], [".codex/hooks.json"]),
             ("pi", [".pi/agent/settings.json", ".pi/agent/mcp.json", ".pi/agent/mcp-cache.json"], [".pi/agent/extensions/req-chex.ts"])]
-    print("  CLI           AgentsView MCP entry   R.E.Q.+C.H.E.X. wired")
+    print("  CLI           AgentsView MCP entry   R.E.Q. + C.H.E.X. wired")
     for name, mcp, hook in rows:
         m = any_has(mcp, "agentsview"); h = any(has(p, "reqchex") or has(p, "req-chex") for p in hook)
         print(f"  {name:<13} {'found' if m else 'not found':<22} {'yes' if h else 'no'}")
@@ -196,7 +196,7 @@ def prompt_block(inp):
         return
     me = inp.get("session_id") or ""
     project = os.path.basename((inp.get("cwd") or os.getcwd()).rstrip("/"))
-    L = ["== R.E.Q.+C.H.E.X. (AgentsView, auto) =="]
+    L = ["== R.E.Q. + C.H.E.X. (AgentsView, auto) =="]
     try:
         rs = recent(project, me, RECENT)
         if rs:
@@ -216,7 +216,7 @@ def prompt_block(inp):
     for h in hits[:3]:
         snip = one_line(re.sub(r"</?mark>", "", h.get("snippet") or ""), 100)
         L.append(f"hit: {(h.get('session_ended_at') or '')[:10]} {h.get('session_id', '')[:8]} \"{one_line(h.get('name'), 34)}\" ord {h.get('ordinal')}: {snip}")
-    L.append("Open with agentsview get_messages; search_content (hybrid) for this step before grep, before building, before asking the user.")
+    L.append("Open with agentsview get_messages; search_content (hybrid) for this step before grep and before asking the user. A new creation named in the prompt needs no does-it-exist search.")
     print("\n".join(L)[:1000])
 
 

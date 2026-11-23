@@ -1,4 +1,4 @@
-// R.E.Q.+C.H.E.X. for pi (and Oh My Pi through its pi-compat layer).
+// R.E.Q. + C.H.E.X. for pi (and Oh My Pi through its pi-compat layer).
 // Before each agent run it adds a message for the model: the G.I.S.T. on the first run of a session, the per-prompt
 // block after that. All logic lives in scripts/reqchex.py; install.py writes that path into REQCHEX below.
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"

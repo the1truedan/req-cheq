@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>R.E.Q.+C.H.E.X. — the checks before the work</title>
-<meta name="description" content="A small add-on that makes a coding agent read its own session history first. How it came about: dansplain, AgentsView, dansplain, MCP, dansplain, R.E.Q.+C.H.E.X.">
+<title>R.E.Q. + C.H.E.X. — the checks before the work</title>
+<meta name="description" content="A small add-on that makes a coding agent read its own session history first. How it came about: dansplain, AgentsView, dansplain, MCP, dansplain, R.E.Q. + C.H.E.X.">
 <style>
 :root{--bg:#fbfaf7;--ink:#1c1b19;--mute:#6a665e;--line:#dedad0;--card:#fff;--hot:#b3401f;--cool:#1f6f6b;--code:#f1eee6}
 @media (prefers-color-scheme:dark){:root{--bg:#121311;--ink:#ecebe6;--mute:#a09c92;--line:#2c2e2a;--card:#1a1c19;--hot:#f08a63;--cool:#6fd1c8;--code:#22241f}}
@@ -34,13 +34,15 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .letters td:first-child{font:700 15px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;color:var(--hot)}
 .letters b{color:var(--cool)}
 .note{color:var(--mute);font-size:15px}
-footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.mu-mark{display:block;margin-bottom:10px}.mu-mark span{color:var(--hot);font-weight:700}footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}footer a{color:var(--cool)}.fine{margin:12px 0 0;font-size:13px}
 </style>
 </head>
 <body>
 <main>
-<h1>R.E.Q.<span>+</span>C.H.E.X.</h1>
+<h1>R.E.Q. <span>+</span> C.H.E.X.</h1>
 <p class="sub">The checks an agent is required to make before it works. Done for it by a hook, because a rule can be skipped and a hook cannot.</p>
+
+<p><img src="nirdbox.svg" alt="Animation: Dan yells context at three command-line agents and it bounces off. A light bulb comes on. On his next prompt, dots from AgentsView swarm each agent, each agent takes a knee, and the same row of dots settles under every one." style="width:100%;height:auto;border:1px solid var(--line);border-radius:10px"></p>
 
 <p>A coding agent starts every session knowing nothing about the last one. The record of the last one exists: every session of every agent, searchable. The agent just does not look. So the person explains it again. This add-on makes the agent look first.</p>
 
@@ -59,8 +61,8 @@ AgentsView got an MCP server, so an agent could search and open past sessions as
 The rule was loaded four ways: instructions file, memory, lessons, prompt context. On one evening an agent skipped it three times in ten minutes.
 <blockquote>&ldquo;dude. agentsview mcp for tool search? did ya?&rdquo;<small>Dan, November 22, 2026</small></blockquote>
 <blockquote>&ldquo;agentsview mcp saves me so much dansplaining.&rdquo;<small>Dan, the same evening</small></blockquote></li>
-<li><b class="t">6 · R.E.Q.+C.H.E.X.</b>
-The search stopped being the agent's choice. A hook runs it at session start and on every prompt, and puts the result in front of the agent before it does anything. Dan named it that night.
+<li><b class="t">6 · R.E.Q. + C.H.E.X.</b>
+The search stopped being the agent's choice. The picture Dan gave for it is the <b>N.I.R.D. B.O.X.</b>: on the typed prompt the session record swarms the agent, pokes it, and makes it take a knee, so it starts not from scratch but from the same dots as every other agent, wherever it is in its journey. A hook runs it at session start and on every prompt, and puts the result in front of the agent before it does anything. Dan named it that night.
 <blockquote>&ldquo;REQ - REQUIRE your attention to these CHEX - the checks to good work.&rdquo;<small>Dan, November 22, 2026</small></blockquote></li>
 </ol>
 
@@ -77,6 +79,7 @@ The search stopped being the agent's choice. A hook runs it at session start and
 <table class="letters">
 <tr><td>R.E.Q.</td><td><b>R</b>equired <b>E</b>vidence <b>Q</b>uery. Ask the record before anything else.</td></tr>
 <tr><td>C.H.E.X.</td><td><b>C</b>ite <b>H</b>istory, <b>E</b>xamine, e<b>X</b>ecute. Name the session you used, check the live state, then do the work.</td></tr>
+<tr><td>N.I.R.D. B.O.X.</td><td><b>N</b>o <b>I</b>mprovising: <b>R</b>ead <b>D</b>ots. <b>B</b>efore <b>O</b>perating, e<b>X</b>amine. The swarm that makes every agent take a knee and start from the same dots.</td></tr>
 <tr><td>G.I.S.T.</td><td><b>G</b>oals, <b>I</b>n-flight, <b>S</b>tate, <b>T</b>o-do. What a new session is handed, so no handoff file is needed.</td></tr>
 <tr><td>D.A.N.S.P.L.A.I.N.</td><td><b>D</b>an <b>A</b>gain <b>N</b>arrates <b>S</b>omething <b>P</b>reviously <b>L</b>ogged: <b>A.I.</b> <b>N</b>udge. When one nudge is not enough, the N stands for Nagging.</td></tr>
 </table>
@@ -88,7 +91,7 @@ The search stopped being the agent's choice. A hook runs it at session start and
 <tr><td>Every prompt</td><td>The most recent sessions and up to three keyword hits for that prompt.</td></tr>
 <tr><td>Any time</td><td>A skill with the order of the checks.</td></tr>
 </table>
-<p><b>The checks, in order.</b> (1) What just happened: open the newest session and lift the work from there, half-done work included. (2) Has this step been done before: search the sessions before searching files, before building, before handing the person a step. (3) History tells you where to look; a live call tells you what is true now. (4) Do not ask what the record holds. (5) End with a plain last report, so the next session can lift from it.</p>
+<p><b>The checks, in order.</b> (1) What just happened: open the newest session and lift the work from there, half-done work included. (2) Has this step been done before: search the sessions before searching files and before handing the person a step. A new thing the person names is new: build it, and do not search for whether it exists unless asked. (3) History tells you where to look; a live call tells you what is true now. (4) Do not ask what the record holds. (5) End with a plain last report, so the next session can lift from it.</p>
 
 <h2>Requirements</h2>
 <p>AgentsView running on the machine. The AgentsView MCP server added to the agent. Python 3 and git. A token wrapper such as rtk is optional. <code>python3 scripts/reqchex.py --doctor</code> checks all of it and shows which agents are wired.</p>
@@ -100,12 +103,23 @@ The search stopped being the agent's choice. A hook runs it at session start and
 <p>Grok Build, Codex, pi:</p>
 <pre>git clone https://github.com/the1truedan/req-chex.git
 python3 req-chex/install.py all</pre>
-<p class="note">The repository is private for now, so both need access to it. Grok Build gets the G.I.S.T. on its first tool call of a session, because it does not pass session-start output to the model.</p>
+<p class="note">Grok Build gets the G.I.S.T. on its first tool call of a session, because it does not pass session-start output to the model.</p>
 
 <h2>Limits</h2>
 <p>The hooks use keyword search; search by meaning runs only when the agent calls the MCP tool. Session text enters the model's context, so with a cloud model it leaves the machine. A session that ends without a plain last report hands the next one very little. A session is evidence of what was done, not proof of what is true now.</p>
 
-<footer>R.E.Q.+C.H.E.X. 0.2.0 · MIT · November 2026. Named by Dan. Built with Claude. The quotes are his words as he typed them.</footer>
+<footer>
+<span class="mu-mark">R.E.Q. + C.H.E.X. is one door in a larger <span>&micro;</span>lab &middot; &copy; 2026 M.A.N.A.G.E.R. LLC &mdash; prepare for the care when we cannot be there</span>
+<nav>
+<a href="https://github.com/the1truedan/req-chex">source</a>
+<a href="https://github.com/the1truedan/req-chex/blob/main/README.md">README</a>
+<a href="https://github.com/the1truedan/req-chex/blob/main/CHANGELOG.md">Changelog</a>
+<a href="https://github.com/the1truedan/req-chex/blob/main/LICENSE">MIT</a>
+<a href="https://linktr.ee/the1truedan">Linktree</a>
+<a href="https://ko-fi.com/the1truedan">Ko-fi</a>
+</nav>
+<p class="fine">v0.3.0 &middot; November 2026. Named by Dan. Built with Claude. The quotes are his words as he typed them.</p>
+</footer>
 </main>
 </body>
 </html>

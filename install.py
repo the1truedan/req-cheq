@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wire R.E.Q.+C.H.E.X. into the CLIs that do not take Claude Code plugins. Safe to run again; makes a backup of any
+"""Wire R.E.Q. + C.H.E.X. into the CLIs that do not take Claude Code plugins. Safe to run again; makes a backup of any
 file it changes.
 
   python3 install.py grok|codex|pi|all [--owner NAME] [--jobs-url URL] [--agentsview-url URL]
