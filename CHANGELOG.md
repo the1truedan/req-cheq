@@ -3,6 +3,12 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.0] — 2026-11-22
+
+### Added
+
+- The stamp **REQ-CHEQ'd** (C.H.E.Q. = Checked History, Evidence Quant): the agent's first line names the sessions it opened; `scripts/reqchex.py --cheq` prints the stamp as JSON; the animation ends on it.
+
 ## [0.3.1] — 2026-11-22
 
 ### Changed

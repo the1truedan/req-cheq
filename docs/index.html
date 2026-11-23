@@ -79,6 +79,7 @@ The search stopped being the agent's choice. The picture Dan gave for it is the 
 <table class="letters">
 <tr><td>R.E.Q.</td><td><b>R</b>equired <b>E</b>vidence <b>Q</b>uery. Ask the record before anything else.</td></tr>
 <tr><td>C.H.E.X.</td><td><b>C</b>ite <b>H</b>istory, <b>E</b>xamine, e<b>X</b>ecute. Name the session you used, check the live state, then do the work.</td></tr>
+<tr><td>C.H.E.Q.</td><td><b>C</b>hecked <b>H</b>istory, <b>E</b>vidence <b>Q</b>uant. The stamp an agent puts first, before any other output: <code>REQ-CHEQ'd: &lt;sessions it opened&gt;</code>. The quant is the count.</td></tr>
 <tr><td>N.I.R.D. B.O.X.</td><td><b>N</b>o <b>I</b>mprovising: <b>R</b>ead <b>D</b>ots. <b>B</b>efore <b>O</b>perating, e<b>X</b>amine. The swarm that makes every agent take a knee and start from the same dots.</td></tr>
 <tr><td>G.I.S.T.</td><td><b>G</b>oals, <b>I</b>n-flight, <b>S</b>tate, <b>T</b>o-do. What a new session is handed, so no handoff file is needed.</td></tr>
 <tr><td>D.A.N.S.P.L.A.I.N.</td><td><b>D</b>an <b>A</b>gain <b>N</b>arrates <b>S</b>omething <b>P</b>reviously <b>L</b>ogged: <b>A.I.</b> <b>N</b>udge. When one nudge is not enough, the N stands for Nagging.</td></tr>
@@ -89,6 +90,7 @@ The search stopped being the agent's choice. The picture Dan gave for it is the 
 <tr><th>When</th><th>What</th></tr>
 <tr><td>Session start</td><td>The G.I.S.T.: the last sessions of the project, the person's last asks, the agent's last report, git state, live jobs.</td></tr>
 <tr><td>Every prompt</td><td>The most recent sessions and up to three keyword hits for that prompt.</td></tr>
+<tr><td>First line of the agent's reply</td><td>The stamp <code>REQ-CHEQ'd</code> with the sessions it opened. <code>reqchex.py --cheq</code> gives the same as JSON.</td></tr>
 <tr><td>Any time</td><td>A skill with the order of the checks.</td></tr>
 </table>
 <p><b>The checks, in order.</b> (1) What just happened: open the newest session and lift the work from there, half-done work included. (2) Has this step been done before: search the sessions before searching files and before handing the person a step. A new thing the person names is new: build it, and do not search for whether it exists unless asked. (3) History tells you where to look; a live call tells you what is true now. (4) Do not ask what the record holds. (5) End with a plain last report, so the next session can lift from it.</p>
@@ -118,7 +120,7 @@ python3 req-chex/install.py all</pre>
 <a href="https://linktr.ee/the1truedan">Linktree</a>
 <a href="https://ko-fi.com/the1truedan">Ko-fi</a>
 </nav>
-<p class="fine">v0.3.0 &middot; November 2026. Named by Dan. Built with Claude. The quotes are his words as he typed them.</p>
+<p class="fine">v0.4.0 &middot; November 2026. Named by Dan. Built with Claude. The quotes are his words as he typed them.</p>
 </footer>
 </main>
 </body>

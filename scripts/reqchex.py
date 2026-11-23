@@ -11,6 +11,7 @@ searches, the AgentsView MCP server. Standard library only.
   --pretool  PreToolUse hook for CLIs that do not add session-start output to the model's context (Grok Build).
            On the first tool call of a session it returns the G.I.S.T. as additionalContext; after that, nothing.
   --text   with --gist: read no stdin, use the current folder (for a pi extension or a manual run).
+  --cheq   Print the stamp as one JSON object: status "REQ-CHEQ'd", the quant, the sessions found, git state.
   --doctor Check the requirements and which CLIs are wired. Prints a short report.
 
 Environment (all optional):
@@ -38,7 +39,8 @@ OWNER = os.environ.get("REQCHEX_OWNER", "user")
 RECENT = int(os.environ.get("REQCHEX_RECENT", "3") or 3)
 CHEX = ("C.H.E.X. before work: (1) what just happened: open the newest session above with agentsview get_messages; "
         "(2) agentsview search_content (hybrid) for THIS step before grep and before handing the user a step; a new thing named in the prompt is new: build it, no does-it-exist search unless asked; "
-        "(3) live job state and git state from the live source, never from a note; (4) do not ask the user what the record holds.")
+        "(3) live job state and git state from the live source, never from a note; (4) do not ask the user what the record holds. "
+        "Start your first reply with one line: REQ-CHEQ'd: <ids of the sessions you opened> (or REQ-CHEQ'd: new creation, no search, when the prompt names a new thing to make).")
 STOP = set("""about after again agent also asked been before being below both claude could does doing done each from
 have here into just like make more most much need needs only other over please really same should some such than that
 their them then there these they thing this those through under very want what when where which while will with would
@@ -178,6 +180,30 @@ def doctor():
     print(f"  script: {here}")
 
 
+def cheq(inp):
+    """The stamp as API-style output: what the check found, as one JSON object. The quant is the count."""
+    cwd = inp.get("cwd") or os.getcwd()
+    project = os.path.basename(cwd.rstrip("/"))
+    out = {"status": "REQ-CHEQ'd", "meaning": "Required Evidence Query: Checked History, Evidence Quant",
+           "project": project, "at": dt.datetime.now().astimezone().isoformat(timespec="seconds"), "agentsview": API,
+           "quant": {"sessions": 0, "messages": 0}, "sessions": []}
+    try:
+        for s in recent(project, inp.get("session_id"), 3):
+            out["sessions"].append({"id": s["id"], "name": one_line(s.get("display_name"), 60), "ended": s.get("ended_at"),
+                                    "messages": s.get("message_count"), "branch": s.get("git_branch")})
+        out["quant"] = {"sessions": len(out["sessions"]), "messages": sum(x["messages"] or 0 for x in out["sessions"])}
+    except Exception:
+        out["status"] = "NOT REQ-CHEQ'd"; out["error"] = "AgentsView did not answer"
+    try:
+        g = lambda *a: subprocess.run(["git", "-C", cwd, *a], capture_output=True, text=True, timeout=4).stdout.strip()
+        if g("rev-parse", "--abbrev-ref", "HEAD"):
+            out["git"] = {"branch": g("rev-parse", "--abbrev-ref", "HEAD"), "changed_files": len(g("status", "--short").splitlines()),
+                          "last_commit": g("log", "--oneline", "-1")[:90]}
+    except Exception:
+        pass
+    print(json.dumps(out, indent=1))
+
+
 def terms(prompt):
     seen, out = set(), []
     for w in re.findall(r"[A-Za-z][A-Za-z0-9_.\-]{2,}", prompt):
@@ -223,11 +249,13 @@ def prompt_block(inp):
 if __name__ == "__main__":
     try:
         try:
-            data = {} if ("--doctor" in sys.argv or "--text" in sys.argv) else json.load(sys.stdin)
+            data = {} if ("--doctor" in sys.argv or "--text" in sys.argv or "--cheq" in sys.argv) else json.load(sys.stdin)
         except Exception:
             data = {}
         if "--doctor" in sys.argv:
             doctor()
+        elif "--cheq" in sys.argv:
+            cheq(data)
         elif "--pretool" in sys.argv:
             pretool(data)
         elif "--gist" in sys.argv:

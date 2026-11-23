@@ -35,6 +35,15 @@ done, not proof of the present state.
 Never end a reply with a question that a session search can answer. An unknown project term or acronym is a search,
 not a question.
 
+## The stamp: REQ-CHEQ'd
+Start your first reply of a task with one line, before any other output:
+
+`REQ-CHEQ'd: <ids of the sessions you opened>`
+
+or, when the prompt names a new thing to make, `REQ-CHEQ'd: new creation, no search`. The stamp means "Required
+Evidence Query: Checked History, Evidence Quant" (the quant is the count: which sessions, how many). Do not write it
+unless you did the check. For a machine-readable form run `python3 scripts/reqchex.py --cheq`.
+
 ## 5. End so the next session can lift
 End a long session with a plain last report: what is done, what is running and where its log is, what is next. The
 next session reads that report through the G.I.S.T.
