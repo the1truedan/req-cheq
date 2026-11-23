@@ -184,7 +184,7 @@ def cheq(inp):
     """The stamp as API-style output: what the check found, as one JSON object. The quant is the count."""
     cwd = inp.get("cwd") or os.getcwd()
     project = os.path.basename(cwd.rstrip("/"))
-    out = {"status": "REQ-CHEQ'd", "meaning": "Required Evidence Query: Checked History, Evidence Quant",
+    out = {"status": "REQ-CHEQ'd", "meaning": "Required Evidence Query: Checked History, Evidence Quality Quant",
            "project": project, "at": dt.datetime.now().astimezone().isoformat(timespec="seconds"), "agentsview": API,
            "quant": {"sessions": 0, "messages": 0}, "sessions": []}
     try:
