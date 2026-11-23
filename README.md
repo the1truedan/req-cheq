@@ -28,7 +28,9 @@ A new session lifts the work from the G.I.S.T., so a handoff file is not needed.
 
 ## Install
 
-In Claude Code:
+Check the requirements first: `python3 scripts/reqchex.py --doctor`.
+
+### Claude Code
 
 ```
 /plugin marketplace add the1truedan/req-chex
@@ -38,7 +40,26 @@ In Claude Code:
 The repository is private, so the machine needs GitHub access to it (`gh auth login`, or git credentials).
 Start a new session. The first thing in context should be `== R.E.Q.+C.H.E.X. G.I.S.T. ==`.
 
-From a local clone instead:
+### Grok Build, Codex, pi
+
+```
+git clone https://github.com/the1truedan/req-chex.git
+python3 req-chex/install.py all            # or: grok | codex | pi
+python3 req-chex/install.py all --owner NAME --jobs-url URL
+python3 req-chex/install.py --remove all
+```
+
+| CLI | Where it is wired | How the agent gets it |
+|---|---|---|
+| Grok Build | `~/.grok/hooks/req-chex.json` | G.I.S.T. as `additionalContext` on the first tool call of a session. Grok does not pass session-start or prompt hook output to the model, so there is no per-prompt block. |
+| Codex | `~/.codex/hooks.json` (backup made) | SessionStart G.I.S.T. and a per-prompt block. |
+| pi / Oh My Pi | `~/.pi/agent/extensions/req-chex.ts` | A hidden message before each agent run: G.I.S.T. first, per-prompt block after. |
+
+Each CLI also needs the AgentsView MCP server in its own config, or the agent cannot open the sessions it is pointed to.
+The Grok, Codex and pi wiring is written from each CLI's hook documentation and type definitions; test it in a live
+session before you rely on it.
+
+### Claude Code from a local clone
 
 ```
 git clone https://github.com/the1truedan/req-chex.git
@@ -63,6 +84,19 @@ every block prints twice.
 echo '{"cwd":"'$PWD'","session_id":"x"}' | python3 scripts/reqchex.py --gist
 echo '{"cwd":"'$PWD'","prompt":"how did we set up the deploy last time"}' | python3 scripts/reqchex.py
 ```
+
+## The letters
+
+- **R.E.Q.** Required Evidence Query.
+- **C.H.E.X.** Cite History, Examine, eXecute.
+- **G.I.S.T.** Goals, In-flight, State, To-do.
+- **D.A.N.S.P.L.A.I.N.** Dan Again Narrates Something Previously Logged: A.I. Nudge (Nagging, when one is not enough).
+
+How it came about: [docs/index.html](docs/index.html).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Limits
 

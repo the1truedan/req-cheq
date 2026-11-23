@@ -1,6 +1,6 @@
 {
   "name": "req-chex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "R.E.Q.+C.H.E.X.: makes the agent check AgentsView session history first. Session start prints the G.I.S.T. of recent sessions, git and jobs; every prompt gets recent sessions and keyword hits.",
   "author": {
     "name": "the1truedan"
@@ -9,5 +9,6 @@
     "hosts": [
       "127.0.0.1"
     ]
-  }
+  },
+  "license": "MIT"
 }

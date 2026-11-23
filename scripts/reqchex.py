@@ -8,6 +8,10 @@ searches, the AgentsView MCP server. Standard library only.
            asks, the agent's last report), git state and, when a job board URL is set, live job states. A new session
            lifts the work from this; no handoff file is needed.
   (none)   UserPromptSubmit hook. One line of the most recent sessions plus up to 3 keyword hits for the prompt.
+  --pretool  PreToolUse hook for CLIs that do not add session-start output to the model's context (Grok Build).
+           On the first tool call of a session it returns the G.I.S.T. as additionalContext; after that, nothing.
+  --text   with --gist: read no stdin, use the current folder (for a pi extension or a manual run).
+  --doctor Check the requirements and which CLIs are wired. Prints a short report.
 
 Environment (all optional):
   AGENTSVIEW_URL     AgentsView daemon, default http://127.0.0.1:8080
@@ -121,6 +125,59 @@ def gist(inp):
     print("\n".join(L)[:3900])
 
 
+def gist_text(inp):
+    import contextlib, io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        gist(inp)
+    return buf.getvalue().strip()
+
+
+def pretool(inp):
+    sid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(inp.get("session_id") or inp.get("sessionId") or "nosession"))[:80]
+    d = os.path.expanduser("~/.cache/req-chex"); os.makedirs(d, exist_ok=True)
+    mark = os.path.join(d, sid)
+    if os.path.exists(mark):
+        return
+    open(mark, "w").write(dt.datetime.now().isoformat())
+    text = gist_text(inp)
+    if text:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text}}))
+
+
+def doctor():
+    import shutil
+    ok = lambda b: "ok     " if b else "MISSING"
+    home = os.path.expanduser("~")
+    here = os.path.abspath(__file__)
+    print("R.E.Q.+C.H.E.X. doctor")
+    print(f"  {ok(sys.version_info >= (3, 8))} python3 {sys.version.split()[0]}")
+    print(f"  {ok(shutil.which('git'))} git")
+    try:
+        n = get(f"{API}/sessions?limit=1").get("total"); av = True
+    except Exception:
+        n, av = None, False
+    print(f"  {ok(av)} AgentsView daemon at {API}" + (f" ({n} sessions)" if av else " (not answering: start it first)"))
+    print(f"  {'ok     ' if shutil.which('rtk') else 'optional'} rtk token wrapper" + ("" if shutil.which("rtk") else " (not found; the checks still work)"))
+    def has(path, *needles):
+        try:
+            t = open(os.path.join(home, path), errors="replace").read()
+            return all(x in t for x in needles)
+        except Exception:
+            return False
+    def any_has(paths, needle):
+        return any(has(p, needle) for p in paths)
+    rows = [("Claude Code", [".claude.json", ".claude/settings.json"], [".claude/settings.json", ".claude/plugins/installed_plugins.json"]),
+            ("Grok Build", [".grok/config.toml"], [".grok/hooks/req-chex.json"]),
+            ("Codex", [".codex/config.toml"], [".codex/hooks.json"]),
+            ("pi", [".pi/agent/settings.json", ".pi/agent/mcp.json", ".pi/agent/mcp-cache.json"], [".pi/agent/extensions/req-chex.ts"])]
+    print("  CLI           AgentsView MCP entry   R.E.Q.+C.H.E.X. wired")
+    for name, mcp, hook in rows:
+        m = any_has(mcp, "agentsview"); h = any(has(p, "reqchex") or has(p, "req-chex") for p in hook)
+        print(f"  {name:<13} {'found' if m else 'not found':<22} {'yes' if h else 'no'}")
+    print(f"  script: {here}")
+
+
 def terms(prompt):
     seen, out = set(), []
     for w in re.findall(r"[A-Za-z][A-Za-z0-9_.\-]{2,}", prompt):
@@ -166,10 +223,17 @@ def prompt_block(inp):
 if __name__ == "__main__":
     try:
         try:
-            data = json.load(sys.stdin)
+            data = {} if ("--doctor" in sys.argv or "--text" in sys.argv) else json.load(sys.stdin)
         except Exception:
             data = {}
-        gist(data) if "--gist" in sys.argv else prompt_block(data)
+        if "--doctor" in sys.argv:
+            doctor()
+        elif "--pretool" in sys.argv:
+            pretool(data)
+        elif "--gist" in sys.argv:
+            gist(data)
+        else:
+            prompt_block(data)
     except Exception:
         pass
     sys.exit(0)
