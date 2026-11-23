@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""R.E.Q.+C.H.E.X.: the checks an agent is REQUIRED to make before it works, done for it by two hooks.
+
+Needs a running AgentsView daemon (session history of your coding agents) and, for the agent's own follow-up
+searches, the AgentsView MCP server. Standard library only.
+
+  --gist   SessionStart hook. Prints the G.I.S.T.: the last sessions of this project (id, name, when, the user's last
+           asks, the agent's last report), git state and, when a job board URL is set, live job states. A new session
+           lifts the work from this; no handoff file is needed.
+  (none)   UserPromptSubmit hook. One line of the most recent sessions plus up to 3 keyword hits for the prompt.
+
+Environment (all optional):
+  AGENTSVIEW_URL     AgentsView daemon, default http://127.0.0.1:8080
+  REQCHEX_JOBS_URL   a JSON endpoint returning {"jobs":[{"label","host","state"}]}; unset = no jobs line
+  REQCHEX_OWNER      how the user is named in the output, default "user"
+  REQCHEX_RECENT     how many recent sessions to show, default 3
+
+Output caps: --gist about 3,900 characters, per prompt about 1,000. Any error or timeout prints nothing; exit 0.
+Test:  echo '{"cwd":"'$PWD'","session_id":"x"}' | python3 scripts/reqchex.py --gist
+       echo '{"cwd":"'$PWD'","prompt":"how did we set up the deploy last time"}' | python3 scripts/reqchex.py
+"""
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+API = os.environ.get("AGENTSVIEW_URL", "http://127.0.0.1:8080").rstrip("/") + "/api/v1"
+JOBS = os.environ.get("REQCHEX_JOBS_URL", "")
+OWNER = os.environ.get("REQCHEX_OWNER", "user")
+RECENT = int(os.environ.get("REQCHEX_RECENT", "3") or 3)
+CHEX = ("C.H.E.X. before work: (1) what just happened: open the newest session above with agentsview get_messages; "
+        "(2) agentsview search_content (hybrid) for THIS step before grep, before building, before handing the user a step; "
+        "(3) live job state and git state from the live source, never from a note; (4) do not ask the user what the record holds.")
+STOP = set("""about after again agent also asked been before being below both claude could does doing done each from
+have here into just like make more most much need needs only other over please really same should some such than that
+their them then there these they thing this those through under very want what when where which while will with would
+your yours give going gonna know look made back still sure thanks tell think time today work working""".split())
+
+
+def get(url, timeout=2.5):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.load(r)
+
+
+def local(ts):
+    try:
+        return dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().strftime("%m/%d %H:%M")
+    except Exception:
+        return "?"
+
+
+def one_line(s, n):
+    return re.sub(r"\s+", " ", s or "").strip()[:n]
+
+
+def recent(project, me, n):
+    q = urllib.parse.urlencode({"limit": n + 2, "project": project})
+    out = []
+    for s in get(f"{API}/sessions?{q}").get("sessions") or []:
+        if s.get("id") == me or s.get("is_automated"):
+            continue
+        out.append(s)
+    return out[:n]
+
+
+def tail(sid):
+    """The user's last two typed asks and the agent's last written report in a session."""
+    msgs = get(f"{API}/sessions/{sid}/messages?limit=40&direction=desc").get("messages") or []
+    asks, report = [], ""
+    for m in msgs:
+        c = (m.get("content") or "").strip()
+        if m.get("is_system") or m.get("is_sidechain") or not c:
+            continue
+        if m.get("role") == "user" and not c.startswith(("<", "[")) and len(asks) < 2:
+            asks.append(one_line(c, 150))
+        elif m.get("role") == "assistant" and not report and not c.startswith("[") and len(c) > 120:
+            report = one_line(c, 400)
+    return asks, report
+
+
+def gist(inp):
+    cwd = inp.get("cwd") or os.getcwd()
+    project = os.path.basename(cwd.rstrip("/"))
+    L = [f"== R.E.Q.+C.H.E.X. G.I.S.T. ({project}, from AgentsView, {dt.datetime.now():%m/%d %H:%M}) =="]
+    try:
+        for s in recent(project, inp.get("session_id"), RECENT):
+            sid = s["id"]
+            L.append(f"- {sid[:8]} \"{one_line(s.get('display_name') or s.get('first_message'), 44)}\" ended {local(s.get('ended_at') or '')}, "
+                     f"{s.get('message_count')} msgs, branch {s.get('git_branch') or '?'}")
+            try:
+                asks, report = tail(sid)
+            except Exception:
+                asks, report = [], ""
+            for a in reversed(asks):
+                L.append(f"    {OWNER}: {a}")
+            if report:
+                L.append(f"    agent's last report: {report}")
+    except Exception:
+        L.append(f"- AgentsView did not answer ({API}): start the daemon before relying on any handoff note.")
+    try:
+        g = lambda *a: subprocess.run(["git", "-C", cwd, *a], capture_output=True, text=True, timeout=4).stdout
+        st = g("status", "--short").splitlines()
+        if not g("rev-parse", "--abbrev-ref", "HEAD").strip():
+            raise RuntimeError("not a git repository")
+        L.append(f"git: branch {g('rev-parse', '--abbrev-ref', 'HEAD').strip()}, {len(st)} changed or new files, "
+                 f"last commit {one_line(g('log', '--oneline', '-1'), 90)}")
+    except Exception:
+        pass
+    if JOBS:
+        try:
+            jobs = get(JOBS, 2).get("jobs") or []
+            if jobs:
+                L.append("jobs (live): " + "; ".join(f"{one_line(j.get('label'), 42)} [{j.get('host')}: {j.get('state')}]" for j in jobs[:8]))
+        except Exception:
+            L.append("jobs: the job endpoint did not answer.")
+    L.append(CHEX)
+    print("\n".join(L)[:3900])
+
+
+def terms(prompt):
+    seen, out = set(), []
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9_.\-]{2,}", prompt):
+        k = w.lower().strip(".-_")
+        if (len(k) < 4 and not any(c.isdigit() for c in k)) or k in STOP or k in seen:
+            continue
+        seen.add(k)
+        out.append(((any(c.isdigit() for c in w)) * 3 + (w[0].isupper()) * 2 + ("." in w) * 2 + min(len(k), 12) / 12, k))
+    out.sort(reverse=True)
+    return [k for _, k in out[:5]]
+
+
+def prompt_block(inp):
+    prompt = inp.get("prompt") or ""
+    if len(prompt) < 12 or prompt.lstrip().startswith("/"):
+        return
+    me = inp.get("session_id") or ""
+    project = os.path.basename((inp.get("cwd") or os.getcwd()).rstrip("/"))
+    L = ["== R.E.Q.+C.H.E.X. (AgentsView, auto) =="]
+    try:
+        rs = recent(project, me, RECENT)
+        if rs:
+            L.append("recent: " + "; ".join(f"{s['id'][:8]} \"{one_line(s.get('display_name'), 30)}\" {local(s.get('ended_at') or '')}" for s in rs))
+    except Exception:
+        return
+    t, hits = terms(prompt), []
+    for n in (4, 3, 2):
+        if len(t) >= n:
+            try:
+                hits = [h for h in get(API + "/search?" + urllib.parse.urlencode({"q": " ".join(t[:n]), "limit": 5})).get("results") or []
+                        if h.get("session_id") != me]
+            except Exception:
+                hits = []
+            if hits:
+                break
+    for h in hits[:3]:
+        snip = one_line(re.sub(r"</?mark>", "", h.get("snippet") or ""), 100)
+        L.append(f"hit: {(h.get('session_ended_at') or '')[:10]} {h.get('session_id', '')[:8]} \"{one_line(h.get('name'), 34)}\" ord {h.get('ordinal')}: {snip}")
+    L.append("Open with agentsview get_messages; search_content (hybrid) for this step before grep, before building, before asking the user.")
+    print("\n".join(L)[:1000])
+
+
+if __name__ == "__main__":
+    try:
+        try:
+            data = json.load(sys.stdin)
+        except Exception:
+            data = {}
+        gist(data) if "--gist" in sys.argv else prompt_block(data)
+    except Exception:
+        pass
+    sys.exit(0)

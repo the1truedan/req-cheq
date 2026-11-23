@@ -1,0 +1,16 @@
+{
+  "name": "req-chex",
+  "owner": {
+    "name": "the1truedan"
+  },
+  "plugins": [
+    {
+      "name": "req-chex",
+      "source": "./",
+      "description": "AgentsView-first checks for Claude Code: session-start G.I.S.T. and per-prompt prior-session hits."
+    }
+  ],
+  "metadata": {
+    "description": "R.E.Q.+C.H.E.X.: AgentsView-first checks for Claude Code."
+  }
+}
