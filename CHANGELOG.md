@@ -3,6 +3,12 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.1] — 2026-11-26
+
+### Fixed
+
+- Subagent hand-backs and agent messages (`<agent-message`, `[Subagent hand-back]`, `<teammate-message`) arrive as prompts too; they no longer reset the gate with the report's words as the "prompt terms".
+
 ## [0.5.0] — 2026-11-26 — the gate (the breakthrough)
 
 ### The discovery (dansplained)

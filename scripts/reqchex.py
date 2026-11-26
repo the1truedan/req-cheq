@@ -221,7 +221,8 @@ def terms(prompt):
 
 
 GATE = os.environ.get("REQCHEX_GATE", "1") != "0"
-SYSTEM_PROMPT_MARKS = ("<task-notification", "[SYSTEM NOTIFICATION", "<system-reminder", "Another Claude session sent")
+SYSTEM_PROMPT_MARKS = ("<task-notification", "[SYSTEM NOTIFICATION", "<system-reminder", "Another Claude session sent",
+                       "<agent-message", "[Subagent hand-back]", "<teammate-message")
 
 
 def _state(inp):
