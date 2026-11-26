@@ -3,6 +3,32 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.0] — 2026-11-26 — the gate (the breakthrough)
+
+### The discovery (dansplained)
+
+The checks were only ever advice. The session-start G.I.S.T. and the per-prompt hits put the record in front of the
+agent, and a gate stopped one local call per prompt until "an AgentsView call" was made. On 2026-11-26 the agent said
+"Tower has no key for MRGPU" after one failed ssh probe. The key had been in `/root/.ssh` since August; the host's ssh
+config simply had no entry for it. The operator caught it ("is it just ssh permission pubkey blocks") and then the
+reason it got past the gate: the agent had searched AgentsView, but about a different topic (a package cache), and
+**any** search satisfied the gate. A second hole sat next to it: the block showed once per prompt, so simply repeating
+the call went through. The operator's words: "that seems like a glaring loophole. fixable?" (filed privately as
+CVE-FAUX-2026-0941).
+
+### The fix (by Claude, same session)
+
+- **On-topic only.** A search clears the gate only when its text shares a key term with the prompt (the same top-5
+  terms the prompt hook already extracts; 5-letter prefix match). Opening a session still counts.
+- **No free retry.** The block repeats until an on-topic check or an explicit tag.
+- **Tags for new things.** `req-cheq: <reason>` in the call (a Bash comment such as `# req-cheq: new widget`, or
+  `# req-cheq: agentsview down`) clears the gate for the prompt and is written to the ledger, so skipped checks are
+  auditable instead of silent. This keeps the rule that a brand-new creation needs no does-it-exist search.
+- **Notifications don't reset it.** Background-task and subagent notifications arrive as prompts; they no longer
+  restart the check mid-turn.
+- New hooks in `hooks/hooks.json`: PreToolUse `--bump` (Bash|Read|Grep|Glob|Edit|Write|NotebookEdit) and PostToolUse
+  `--seen` (`mcp__agentsview__.*`). `REQCHEX_GATE=0` turns the gate off.
+
 ## [0.4.0] — 2026-11-22
 
 ### Added

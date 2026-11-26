@@ -12,6 +12,7 @@ skip.
 |---|---|
 | Session start | **G.I.S.T.**: the last sessions of this project (id, name, end time, the user's last asks, the agent's last report), git branch / changed files / last commit, and live job states if you set a job endpoint. About 3,900 characters. |
 | Every prompt | The most recent sessions plus up to 3 keyword hits for the prompt. About 1,000 characters. |
+| Before a local tool (0.5.0) | **The gate.** Bash, Read, Grep, Glob, Edit and Write wait until the agent has checked AgentsView **on this prompt's topic**: a search whose text shares a key term with the prompt, or opening a session. An off-topic search does not count, and repeating the call does not get through. For a new creation, the agent tags the call (`# req-cheq: new <thing>`), and the tag is ledgered. |
 | Any time | The `req-chex` skill: the order of the checks (what just happened, has this step been done before, history against live state for follow-up questions, do not ask what the record holds, end with a plain last report). |
 
 A new session lifts the work from the G.I.S.T., so a handoff file is not needed.
@@ -76,6 +77,7 @@ every block prints twice.
 | `REQCHEX_JOBS_URL` | unset | JSON endpoint returning `{"jobs":[{"label","host","state"}]}`; adds a live jobs line |
 | `REQCHEX_OWNER` | `user` | how the user is named in the G.I.S.T. |
 | `REQCHEX_RECENT` | `3` | how many recent sessions to show |
+| `REQCHEX_GATE` | `1` | `0` turns the 0.5.0 gate off (local tools are never blocked) |
 
 ## Test without Claude Code
 
@@ -107,7 +109,9 @@ MIT. See [LICENSE](LICENSE).
 - Session text goes into the model's context. If your sessions hold private material and the model is a cloud model,
   that text leaves the machine, the same as when the agent reads a session through the MCP server.
 - A session that ends without a plain last report gives a weak G.I.S.T.
-- The hooks never block: if AgentsView does not answer, the prompt block prints nothing and the G.I.S.T. says so.
+- The context hooks never block: if AgentsView does not answer, the prompt block prints nothing and the G.I.S.T. says so.
+- The gate (0.5.0) does block, by design. If AgentsView is down, tag the call `# req-cheq: agentsview down`, or set `REQCHEX_GATE=0`.
+- "On topic" is a keyword overlap with the prompt's top 5 terms, not a judgement of the search's quality.
 
 ---
 

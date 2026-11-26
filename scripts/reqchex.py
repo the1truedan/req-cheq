@@ -13,12 +13,16 @@ searches, the AgentsView MCP server. Standard library only.
   --text   with --gist: read no stdin, use the current folder (for a pi extension or a manual run).
   --cheq   Print the stamp as one JSON object: status "REQ-CHEQ'd", the quant, the sessions found, git state.
   --doctor Check the requirements and which CLIs are wired. Prints a short report.
+  --bump   PreToolUse gate (0.5.0) on Bash/Read/Grep/Glob/Edit/Write: blocks until an ON-TOPIC AgentsView check was made
+           on this prompt (search text shares a key term with the prompt), or the call carries `req-cheq: <reason>`.
+  --seen   PostToolUse on mcp__agentsview__*: records the check; an off-topic search does not count.
 
 Environment (all optional):
   AGENTSVIEW_URL     AgentsView daemon, default http://127.0.0.1:8080
   REQCHEX_JOBS_URL   a JSON endpoint returning {"jobs":[{"label","host","state"}]}; unset = no jobs line
   REQCHEX_OWNER      how the user is named in the output, default "user"
   REQCHEX_RECENT     how many recent sessions to show, default 3
+  REQCHEX_GATE       0 turns the --bump gate off (it then never blocks), default 1
 
 Output caps: --gist about 3,900 characters, per prompt about 1,000. Any error or timeout prints nothing; exit 0.
 Test:  echo '{"cwd":"'$PWD'","session_id":"x"}' | python3 scripts/reqchex.py --gist
@@ -216,7 +220,92 @@ def terms(prompt):
     return [k for _, k in out[:5]]
 
 
+GATE = os.environ.get("REQCHEX_GATE", "1") != "0"
+SYSTEM_PROMPT_MARKS = ("<task-notification", "[SYSTEM NOTIFICATION", "<system-reminder", "Another Claude session sent")
+
+
+def _state(inp):
+    sid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(inp.get("session_id") or "nosession"))[:80]
+    d = os.path.expanduser("~/.cache/req-chex"); os.makedirs(d, exist_ok=True)
+    return os.path.join(d, "turn_" + sid + ".json")
+
+
+def turn_start(inp):
+    """UserPromptSubmit: a new prompt opens the gate check. The prompt's key terms are kept so an off-topic search
+    can't clear it. Background-task and agent notifications are not user prompts: they keep the current state."""
+    prompt = inp.get("prompt") or ""
+    if any(m in prompt[:300] for m in SYSTEM_PROMPT_MARKS):
+        return
+    try:
+        t = terms(prompt) if len(prompt) >= 12 and not prompt.lstrip().startswith("/") else []
+        json.dump({"cheq": 0 if t else 1, "terms": t}, open(_state(inp), "w"))
+    except Exception:
+        pass
+
+
+def _on_topic(query, t):
+    """True when the search text shares a key term with the prompt (5-letter prefix match, either direction)."""
+    if not t:
+        return True
+    q = query.lower(); words = re.findall(r"[a-z0-9][a-z0-9_.\-]{2,}", q)
+    return any(k in q or any(w[:5] == k[:5] for w in words if len(w) >= 4 and len(k) >= 4) for k in t)
+
+
+def seen(inp):
+    """PostToolUse on an AgentsView MCP tool. Opening a session counts; a search counts only when it is about the
+    prompt (the 0.5.0 fix: before it, ANY AgentsView call cleared the gate, even a search on another topic)."""
+    try:
+        f = _state(inp); st = json.load(open(f)) if os.path.exists(f) else {}
+        tool = inp.get("tool_name") or ""; ti = inp.get("tool_input") or {}
+        if "search" in tool or "recall" in tool:
+            q = " ".join(str(ti.get(k) or "") for k in ("pattern", "query", "q", "question"))
+            if not _on_topic(q, st.get("terms") or []):
+                st["offtopic"] = q[:80]; json.dump(st, open(f, "w")); return
+        st["cheq"] = 1; json.dump(st, open(f, "w"))
+    except Exception:
+        pass
+
+
+def bump(inp):
+    """PreToolUse on local tools (Bash, Read, Grep, Glob, Edit, Write). Blocks (exit 2) until the record was checked on
+    THIS prompt's topic, or the call carries a tag `req-cheq: <reason>` (e.g. a Bash comment `# req-cheq: new
+    widget` for a new creation, or `# req-cheq: agentsview down`). A tag clears the gate for the prompt and is ledgered.
+    No free retry: repeating the call without a check or a tag stays blocked."""
+    if not GATE:
+        return 0
+    try:
+        f = _state(inp); st = json.load(open(f)) if os.path.exists(f) else {"cheq": 1}
+        if st.get("cheq"):
+            return 0
+        m = re.search(r"req-cheq:\s*([^\"\n\\]{2,60})", json.dumps(inp.get("tool_input") or {}), re.I)
+        if m:
+            st["cheq"] = 1; st["tag"] = m.group(1).strip(); json.dump(st, open(f, "w"))
+            _ledger("tag", m.group(1).strip(), inp)
+            return 0
+        st["stops"] = st.get("stops", 0) + 1; json.dump(st, open(f, "w"))
+    except Exception:
+        return 0
+    t = ", ".join(st.get("terms") or [])
+    off = f" Your last search (\"{st['offtopic']}\") was not about this prompt." if st.get("offtopic") else ""
+    sys.stderr.write(f"REQ-CHEQ: no on-topic AgentsView check yet on this prompt (key terms: {t}).{off} Run agentsview "
+                     "search_content (hybrid) with at least one of those terms and open the hit, before this local call. If the "
+                     "prompt names a NEW thing to make (or AgentsView is down), tag the call instead: a Bash comment "
+                     "`# req-cheq: new <thing>`. Repeating the call without either stays blocked.\n")
+    return 2
+
+
+def _ledger(kind, note, inp):
+    try:
+        d = os.path.expanduser("~/.cache/req-chex"); os.makedirs(d, exist_ok=True)
+        with open(d + "/ledger.tsv", "a") as fh:
+            fh.write("\t".join([dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"), kind, note[:60].replace("\t", " "),
+                                str((inp or {}).get("session_id", ""))[:8]]) + "\n")
+    except Exception:
+        pass
+
+
 def prompt_block(inp):
+    turn_start(inp)
     prompt = inp.get("prompt") or ""
     if len(prompt) < 12 or prompt.lstrip().startswith("/"):
         return
@@ -249,7 +338,7 @@ def prompt_block(inp):
 if __name__ == "__main__":
     import contextlib, io
     code, data, buf = 0, {}, io.StringIO()
-    mode = next((m for m in ("doctor", "cheq", "pretool", "gist") if "--" + m in sys.argv), "prompt")
+    mode = next((m for m in ("doctor", "cheq", "pretool", "bump", "seen", "gist") if "--" + m in sys.argv), "prompt")
     try:
         try:
             data = {} if ("--doctor" in sys.argv or "--text" in sys.argv or "--cheq" in sys.argv) else json.load(sys.stdin)
@@ -260,6 +349,10 @@ if __name__ == "__main__":
                 doctor()
             elif mode == "pretool":
                 pretool(data)
+            elif mode == "bump":
+                code = bump(data)
+            elif mode == "seen":
+                seen(data)
             elif mode == "cheq":
                 cheq(data)
             elif mode == "gist":
