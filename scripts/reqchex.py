@@ -95,7 +95,7 @@ def gist(inp):
     try:
         for s in recent(project, inp.get("session_id"), RECENT):
             sid = s["id"]
-            L.append(f"- {sid[:8]} \"{one_line(s.get('display_name') or s.get('first_message'), 44)}\" ended {local(s.get('ended_at') or '')}, "
+            L.append(f"- {sid} \"{one_line(s.get('display_name') or s.get('first_message'), 44)}\" ended {local(s.get('ended_at') or '')}, "
                      f"{s.get('message_count')} msgs, branch {s.get('git_branch') or '?'}")
             try:
                 asks, report = tail(sid)
@@ -226,7 +226,7 @@ def prompt_block(inp):
     try:
         rs = recent(project, me, RECENT)
         if rs:
-            L.append("recent: " + "; ".join(f"{s['id'][:8]} \"{one_line(s.get('display_name'), 30)}\" {local(s.get('ended_at') or '')}" for s in rs))
+            L.append("recent: " + "; ".join(f"{s['id']} \"{one_line(s.get('display_name'), 30)}\" {local(s.get('ended_at') or '')}" for s in rs))
     except Exception:
         return
     t, hits = terms(prompt), []
@@ -241,7 +241,7 @@ def prompt_block(inp):
                 break
     for h in hits[:3]:
         snip = one_line(re.sub(r"</?mark>", "", h.get("snippet") or ""), 100)
-        L.append(f"hit: {(h.get('session_ended_at') or '')[:10]} {h.get('session_id', '')[:8]} \"{one_line(h.get('name'), 34)}\" ord {h.get('ordinal')}: {snip}")
+        L.append(f"hit: {(h.get('session_ended_at') or '')[:10]} {h.get('session_id', '')} \"{one_line(h.get('name'), 34)}\" ord {h.get('ordinal')}: {snip}")
     L.append("Open with agentsview get_messages; search_content (hybrid) for this step before grep and before asking the user. A new creation named in the prompt needs no does-it-exist search.")
     print("\n".join(L)[:1000])
 
