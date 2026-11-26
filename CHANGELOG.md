@@ -3,6 +3,12 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.2] — 2026-11-26
+
+### Fixed
+
+- A short follow-up prompt (under 80 characters, e.g. "yep. made change myself earlier.") keeps the previous prompt's topic terms, so an on-topic search about the ongoing task clears the gate instead of needing a tag.
+
 ## [0.5.1] — 2026-11-26
 
 ### Fixed

@@ -239,6 +239,11 @@ def turn_start(inp):
         return
     try:
         t = terms(prompt) if len(prompt) >= 12 and not prompt.lstrip().startswith("/") else []
+        if len(prompt) < 80:   # a short follow-up ("yep, do it") keeps the previous prompt's topic terms too
+            try:
+                t = list(dict.fromkeys(t + (json.load(open(_state(inp))).get("terms") or [])))[:8]
+            except Exception:
+                pass
         json.dump({"cheq": 0 if t else 1, "terms": t}, open(_state(inp), "w"))
     except Exception:
         pass
