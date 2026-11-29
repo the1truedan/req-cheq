@@ -28,6 +28,7 @@ the record already held, re-diagnosed solved problems, and needed a handoff file
 - **0.1.0 to 0.4.0 (2026-11-22):** hooks and G.I.S.T., MIT + `--doctor` + Grok/Codex/pi wiring, N.I.R.D. B.O.X.
   animation, the REQ-CHEQ'd stamp.
 - **0.5.0 to 0.5.2 (2026-11-26):** the gate, hand-backs don't reset it, short follow-ups keep the topic.
+- **0.6.0 (2026-11-29):** read, don't just search: when the user says something already exists or was done, the agent must open the record, and the block names the hit to open.
 - **Next:** hybrid (vector) search in the hooks themselves, not only through the MCP tool.
 
 ## What it does

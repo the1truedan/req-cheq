@@ -3,6 +3,15 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.6.0] — 2026-11-29
+
+### Added
+- **Read, don't just search.** When the prompt says a thing already exists or was done ("already", "pushed", "installed",
+  "set up", "current fix", "in place", "remember"...), an on-topic search no longer clears the gate: the agent must open
+  the record (`get_messages` or a session overview). Found 11/29: a search satisfied the gate, its hits went unread, and
+  the agent proposed rebuilding something the record showed was already in place.
+- The block message names the top search hit to open (session id and ordinal).
+
 ## [0.5.2] — 2026-11-26
 
 ### Fixed

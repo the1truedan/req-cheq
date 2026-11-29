@@ -221,6 +221,10 @@ def terms(prompt):
 
 
 GATE = os.environ.get("REQCHEX_GATE", "1") != "0"
+# 0.6.0: when the user says a thing already exists or was done, a search alone does not clear the gate; opening the
+# record (get_messages / session overview) does, and the block names the top hit to open.
+CLAIM_RX = re.compile(r"\b(already|pushed|installed|set ?up|current fix|we (have|built|did)|existing|exists|did that|is done|"
+                      r"was done|in place|been (done|set|built|installed)|remember)\b", re.I)
 SYSTEM_PROMPT_MARKS = ("<task-notification", "[SYSTEM NOTIFICATION", "<system-reminder", "Another Claude session sent",
                        "<agent-message", "[Subagent hand-back]", "<teammate-message")
 
@@ -244,7 +248,8 @@ def turn_start(inp):
                 t = list(dict.fromkeys(t + (json.load(open(_state(inp))).get("terms") or [])))[:8]
             except Exception:
                 pass
-        json.dump({"cheq": 0 if t else 1, "terms": t}, open(_state(inp), "w"))
+        claim = 1 if CLAIM_RX.search(prompt) else 0
+        json.dump({"cheq": 0 if (t or claim) else 1, "terms": t, "claim": claim}, open(_state(inp), "w"))
     except Exception:
         pass
 
@@ -267,6 +272,15 @@ def seen(inp):
             q = " ".join(str(ti.get(k) or "") for k in ("pattern", "query", "q", "question"))
             if not _on_topic(q, st.get("terms") or []):
                 st["offtopic"] = q[:80]; json.dump(st, open(f, "w")); return
+            try:  # 0.6.0: remember the top hit so the block message can say exactly what to open
+                txt = json.dumps(inp.get("tool_response") or "")
+                m = re.search(r'session_id\\?"\s*:\s*\\?"([^"\\]+)', txt); o = re.search(r'ordinal\\?"\s*:\s*(\d+)', txt)
+                if m:
+                    st["hit"] = m.group(1) + (f" around ordinal {o.group(1)}" if o else "")
+            except Exception:
+                pass
+            if st.get("claim"):
+                st["searched"] = 1; json.dump(st, open(f, "w")); return
         st["cheq"] = 1; json.dump(st, open(f, "w"))
     except Exception:
         pass
@@ -293,6 +307,11 @@ def bump(inp):
         return 0
     t = ", ".join(st.get("terms") or [])
     off = f" Your last search (\"{st['offtopic']}\") was not about this prompt." if st.get("offtopic") else ""
+    if st.get("claim") and st.get("searched"):
+        hit = f" Open the top hit: get_messages on {st['hit']}." if st.get("hit") else " Open the top hit with get_messages."
+        sys.stderr.write("REQ-CHEQ: the user says this already exists or was done. A search is not enough: read the record "
+                         f"before acting or proposing an alternative.{hit} Opening a session clears the gate.\n")
+        return 2
     sys.stderr.write(f"REQ-CHEQ: no on-topic AgentsView check yet on this prompt (key terms: {t}).{off} Run agentsview "
                      "search_content (hybrid) with at least one of those terms and open the hit, before this local call. If the "
                      "prompt names a NEW thing to make (or AgentsView is down), tag the call instead: a Bash comment "
