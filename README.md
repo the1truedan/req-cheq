@@ -6,6 +6,30 @@ A small Claude Code plugin that makes the agent check its own session history fi
 It exists because a written rule ("search past sessions first") was loaded four ways and still skipped. A hook does not
 skip.
 
+![R.E.Q. + C.H.E.X. diagram](docs/nirdbox.svg)
+
+## Problem
+A written rule ("search past sessions first") was loaded four ways and still skipped. The agent re-asked the user what
+the record already held, re-diagnosed solved problems, and needed a handoff file to pick up long work.
+
+## Brainstorm
+- More rules in instruction files. Rejected: that is what was already being skipped.
+- Handoff files at every session end. Rejected: the last sessions already hold the work; a G.I.S.T. is read from them.
+- A gate that any search clears. Rejected in 0.5.0: an off-topic search or a repeated call got through for free.
+- **Chosen:** hooks that print the recent sessions into context, a skill with the order of checks, and a gate on local
+  tools that only an on-topic AgentsView check opens.
+
+## Solution
+- Session start: the G.I.S.T. (last sessions, git state, optional live job states), about 3,900 characters.
+- Every prompt: recent sessions plus up to 3 keyword hits, about 1,000 characters.
+- Before a local tool: the gate, cleared by an on-topic search or by opening a session; new work is tagged and ledgered.
+
+## Release
+- **0.1.0 to 0.4.0 (2026-11-22):** hooks and G.I.S.T., MIT + `--doctor` + Grok/Codex/pi wiring, N.I.R.D. B.O.X.
+  animation, the REQ-CHEQ'd stamp.
+- **0.5.0 to 0.5.2 (2026-11-26):** the gate, hand-backs don't reset it, short follow-ups keep the topic.
+- **Next:** hybrid (vector) search in the hooks themselves, not only through the MCP tool.
+
 ## What it does
 
 | When | What the agent sees |
