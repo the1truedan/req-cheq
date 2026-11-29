@@ -141,3 +141,5 @@ MIT. See [LICENSE](LICENSE).
 <img src="docs/mu-cube.svg" width="28" align="left" alt="μ cube">
 
 **μ lab** · built by [the1truedan](https://github.com/the1truedan) · *prepare for the care when we cannot be there*
+
+© 2026 M.A.N.A.G.E.R. LLC
