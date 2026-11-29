@@ -138,5 +138,6 @@ MIT. See [LICENSE](LICENSE).
 - "On topic" is a keyword overlap with the prompt's top 5 terms, not a judgement of the search's quality.
 
 ---
+<img src="docs/mu-cube.svg" width="28" align="left" alt="μ cube">
 
-R.E.Q. + C.H.E.X. is one door in a larger µlab · © 2026 M.A.N.A.G.E.R. LLC — prepare for the care when we cannot be there
+**μ lab** · built by [the1truedan](https://github.com/the1truedan) · *prepare for the care when we cannot be there*
