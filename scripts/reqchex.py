@@ -13,8 +13,8 @@ searches, the AgentsView MCP server. Standard library only.
   --text   with --gist: read no stdin, use the current folder (for a pi extension or a manual run).
   --cheq   Print the stamp as one JSON object: status "REQ-CHEQ'd", the quant, the sessions found, git state.
   --doctor Check the requirements and which CLIs are wired. Prints a short report.
-  --bump   PreToolUse gate (0.5.0) on Bash/Read/Grep/Glob/Edit/Write: blocks until an ON-TOPIC AgentsView check was made
-           on this prompt (search text shares a key term with the prompt), or the call carries `req-cheq: <reason>`.
+  --bump   PreToolUse gate on local, web, browser, Agent, Artifact and question tools: blocks until an ON-TOPIC AgentsView search
+           was made on this prompt AND a hit opened, or the call carries `req-cheq: new <thing>` / `agentsview down`.
   --seen   PostToolUse on mcp__agentsview__*: records the check; an off-topic search does not count.
 
 Environment (all optional):
@@ -263,8 +263,8 @@ def _on_topic(query, t):
 
 
 def seen(inp):
-    """PostToolUse on an AgentsView MCP tool. Opening a session counts; a search counts only when it is about the
-    prompt (the 0.5.0 fix: before it, ANY AgentsView call cleared the gate, even a search on another topic)."""
+    """PostToolUse on an AgentsView MCP tool. A check is a search about the prompt, then an opened hit
+    (0.7.0; the 0.5.0 fix: before it, ANY AgentsView call cleared the gate, even a search on another topic)."""
     try:
         f = _state(inp); st = json.load(open(f)) if os.path.exists(f) else {}
         tool = inp.get("tool_name") or ""; ti = inp.get("tool_input") or {}
@@ -279,15 +279,32 @@ def seen(inp):
                     st["hit"] = m.group(1) + (f" around ordinal {o.group(1)}" if o else "")
             except Exception:
                 pass
-            if st.get("claim"):
-                st["searched"] = 1; json.dump(st, open(f, "w")); return
+            st["searched"] = 1   # 0.7.0: a search is not a read; only a search with no hits clears by itself
+            if st.get("claim") or st.get("hit"):
+                json.dump(st, open(f, "w")); return
+        elif st.get("terms") and not st.get("searched"):
+            json.dump(st, open(f, "w")); return   # opening a session with no search on this prompt's words is not a check
         st["cheq"] = 1; json.dump(st, open(f, "w"))
     except Exception:
         pass
 
 
+def _tag_ok(tag, st):
+    """'' when the tag may clear the gate, else the reason. A typed 'checked <id>' is a claim, not a check: the tools record
+    real checks. 'new <thing>' must name something from this prompt; 'agentsview down' is tested."""
+    k = tag.lower()
+    if k.startswith("new "):
+        return "" if _on_topic(k[4:], st.get("terms") or []) else "that 'new' tag is not about this prompt."
+    if "agentsview" in k and "down" in k:
+        try:
+            get(API + "/sessions?limit=1"); return "AgentsView answers, so it is not down."
+        except Exception as e:   # an HTTP error is still an answer
+            return "AgentsView answers, so it is not down." if hasattr(e, "code") else ""
+    return "a typed 'checked' tag no longer clears the gate; open the record with the tool."
+
+
 def bump(inp):
-    """PreToolUse on local tools (Bash, Read, Grep, Glob, Edit, Write). Blocks (exit 2) until the record was checked on
+    """PreToolUse. Blocks (exit 2) until the record was checked on
     THIS prompt's topic, or the call carries a tag `req-cheq: <reason>` (e.g. a Bash comment `# req-cheq: new
     widget` for a new creation, or `# req-cheq: agentsview down`). A tag clears the gate for the prompt and is ledgered.
     No free retry: repeating the call without a check or a tag stays blocked."""
@@ -295,16 +312,20 @@ def bump(inp):
         return 0
     try:
         f = _state(inp); st = json.load(open(f)) if os.path.exists(f) else {"cheq": 1}
-        if st.get("cheq"):
+        if st.get("cheq") or (inp or {}).get("agent_id"):   # subagents run on their parent's check
             return 0
         m = re.search(r"req-cheq:\s*([^\"\n\\]{2,60})", json.dumps(inp.get("tool_input") or {}), re.I)
-        if m:
+        why = _tag_ok(m.group(1).strip(), st) if m else ""
+        if m and not why:
             st["cheq"] = 1; st["tag"] = m.group(1).strip(); json.dump(st, open(f, "w"))
             _ledger("tag", m.group(1).strip(), inp)
             return 0
         st["stops"] = st.get("stops", 0) + 1; json.dump(st, open(f, "w"))
     except Exception:
         return 0
+    if why:
+        sys.stderr.write("REQ-CHEQ: " + why + " Search agentsview on this prompt's words (" + ", ".join(st.get("terms") or []) + "), then open a hit with get_messages.\n")
+        return 2
     t = ", ".join(st.get("terms") or [])
     off = f" Your last search (\"{st['offtopic']}\") was not about this prompt." if st.get("offtopic") else ""
     if st.get("claim") and st.get("searched"):

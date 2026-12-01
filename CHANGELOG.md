@@ -3,6 +3,19 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.7.0] — 2026-12-01
+
+### Changed
+- **The record before the web.** WebSearch, WebFetch, Agent, Artifact, AskUserQuestion and browser tools are gated too.
+- **Search, then open.** A search on the prompt's words plus one opened hit clears the gate. A search with no hits still clears it.
+  Opening a session without a search does not.
+- **Tags are tested.** `checked <id>` never clears the gate. `new <thing>` must name something in the prompt. `agentsview down` is
+  refused when AgentsView answers. Subagent calls run on their parent's check.
+- Found 12/01: an agent searched the web for a device the record already named, and a typed "checked" tag let it through.
+
+### Added
+- `tests/test_gate.py`
+
 ## [0.6.0] — 2026-11-29
 
 ### Added

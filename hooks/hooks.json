@@ -24,7 +24,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|Read|Grep|Glob|Edit|Write|NotebookEdit",
+        "matcher": "Bash|Read|Grep|Glob|Edit|Write|NotebookEdit|WebSearch|WebFetch|Agent|Artifact|AskUserQuestion|mcp__searxng__.*|mcp__brwzr__.*|mcp__claude-in-chrome__.*",
         "hooks": [
           {
             "type": "command",

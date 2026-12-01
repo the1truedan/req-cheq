@@ -1,0 +1,26 @@
+"""What may and may not clear the REQ-CHEQ gate. Run: python3 tests/test_gate.py"""
+import contextlib, importlib.util, io, os, sys, tempfile
+os.environ["HOME"] = tempfile.mkdtemp()
+sp = importlib.util.spec_from_file_location("rq", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts/reqchex.py")); rq = importlib.util.module_from_spec(sp); sp.loader.exec_module(rq)
+P = "could the garage camera stream with a drone for Hangar 12"
+def fresh(p=P): rq.turn_start({"session_id": "t", "prompt": p})
+def go(tag="", tool="Bash", **k):
+    with contextlib.redirect_stderr(io.StringIO()): return rq.bump({"session_id": "t", "tool_name": tool, "tool_input": {"command": f"ls # req-cheq: {tag}" if tag else "ls"}, **k})
+def search(q, hits=1): rq.seen({"session_id": "t", "tool_name": "mcp__agentsview__search_content", "tool_input": {"pattern": q}, "tool_response": {"matches": [{"session_id": "abc", "ordinal": 3}] * hits}})
+def opened(): rq.seen({"session_id": "t", "tool_name": "mcp__agentsview__get_messages", "tool_input": {"session_id": "abc"}})
+fresh(); assert go() == 2 and go(tool="WebSearch") == 2
+fresh(); assert go("checked 3d0052d1 hit") == 2
+fresh(); search("garage camera drone"); assert go() == 2; opened(); assert go() == 0
+fresh(); opened(); assert go() == 2
+fresh(); search("weather tomorrow"); opened(); assert go() == 2
+fresh(); search("garage camera drone", 0); assert go() == 0
+fresh(); assert go("new kettle") == 2 and go("new hangar drone view") == 0
+fresh(); assert go(agent_id="sub") == 0
+rq.get = lambda u: {}; fresh(); assert go("agentsview down") == 2
+def boom(u): raise OSError
+rq.get = boom; fresh(); assert go("agentsview down") == 0
+import urllib.error
+def teapot(u): raise urllib.error.HTTPError(u, 500, "x", {}, None)
+rq.get = teapot; fresh(); assert go("agentsview down") == 2
+rq.GATE = False; fresh(); assert go() == 0
+print("13 gate checks OK")

@@ -29,6 +29,7 @@ the record already held, re-diagnosed solved problems, and needed a handoff file
   animation, the REQ-CHEQ'd stamp.
 - **0.5.0 to 0.5.2 (2026-11-26):** the gate, hand-backs don't reset it, short follow-ups keep the topic.
 - **0.6.0 (2026-11-29):** read, don't just search: when the user says something already exists or was done, the agent must open the record, and the block names the hit to open.
+- **0.7.0 (2026-12-01):** the record before the web: web, browser and subagent tools are gated, a hit must be opened, and tags are tested.
 - **Next:** hybrid (vector) search in the hooks themselves, not only through the MCP tool.
 
 ## What it does
@@ -37,7 +38,7 @@ the record already held, re-diagnosed solved problems, and needed a handoff file
 |---|---|
 | Session start | **G.I.S.T.**: the last sessions of this project (id, name, end time, the user's last asks, the agent's last report), git branch / changed files / last commit, and live job states if you set a job endpoint. About 3,900 characters. |
 | Every prompt | The most recent sessions plus up to 3 keyword hits for the prompt. About 1,000 characters. |
-| Before a local tool (0.5.0) | **The gate.** Bash, Read, Grep, Glob, Edit and Write wait until the agent has checked AgentsView **on this prompt's topic**: a search whose text shares a key term with the prompt, or opening a session. An off-topic search does not count, and repeating the call does not get through. For a new creation, the agent tags the call (`# req-cheq: new <thing>`), and the tag is ledgered. |
+| Before a tool (0.7.0) | **The gate.** Local, web, browser, Agent, Artifact and question tools wait until the agent has searched AgentsView **on this prompt's words** and opened a hit. A search with no hits clears it. An off-topic search, a typed `checked` tag or a repeated call does not. For a new creation, the agent tags the call (`# req-cheq: new <thing>`, naming something in the prompt), and the tag is ledgered. |
 | Any time | The `req-chex` skill: the order of the checks (what just happened, has this step been done before, history against live state for follow-up questions, do not ask what the record holds, end with a plain last report). |
 
 A new session lifts the work from the G.I.S.T., so a handoff file is not needed.
@@ -135,7 +136,7 @@ MIT. See [LICENSE](LICENSE).
   that text leaves the machine, the same as when the agent reads a session through the MCP server.
 - A session that ends without a plain last report gives a weak G.I.S.T.
 - The context hooks never block: if AgentsView does not answer, the prompt block prints nothing and the G.I.S.T. says so.
-- The gate (0.5.0) does block, by design. If AgentsView is down, tag the call `# req-cheq: agentsview down`, or set `REQCHEX_GATE=0`.
+- The gate does block, by design. It proves a record was opened, not that it was understood. If AgentsView is down, tag the call `# req-cheq: agentsview down`, or set `REQCHEX_GATE=0`.
 - "On topic" is a keyword overlap with the prompt's top 5 terms, not a judgement of the search's quality.
 
 ---
