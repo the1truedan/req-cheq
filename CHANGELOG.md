@@ -3,6 +3,14 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.7.1] — 2026-12-08
+
+### Changed
+- Repo renamed `req-chex` -> `req-cheq` (GitHub and Forgejo); title R.E.Q.-C.H.E.Q. Plugin id, scripts and `REQCHEX_*` settings unchanged.
+- README: one-line install at the top, a "Works with AgentsView" section crediting Wes McKinney and contributors
+  (kenn-io/agentsview), and measured results from AgentsView's own session signals (repeat prompts per 100 down 69%).
+- `docs/nirdbox.svg` + `docs/nirdbox-crt.svg`: the toll now shows 0.7.0 (tools and the web wait for a search and an opened hit).
+
 ## [0.7.0] — 2026-12-01
 
 ### Changed

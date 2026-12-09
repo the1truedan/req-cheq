@@ -70,8 +70,8 @@ def main():
     caps = [(0.4, 5.4, "Without focus", "Dan prompts. The agents go out through the tool toll to work out what he means."),
             (5.9, 12.5, "D.A.N.S.P.L.A.I.N.", "The tools come up empty and try anew. The tokens tally up. Dan Again Narrates Something Previously Logged."),
             (13.0, 15.5, "The record already holds it.", "Every session of every agent is in AgentsView."),
-            (16.0, 26.4, "N.I.R.D. B.O.X.", "The nudger stops the dots at the toll and sends them to AgentsView. No Improvising: Read Dots. Before Operating, eXamine."),
-            (26.9, END, "REQ-CHEQ'd", "R.E.Q. + C.H.E.X.: the record is acknowledged before the first token. The work fits the work before it.")]
+            (16.0, 26.4, "N.I.R.D. B.O.X.", "Tools and the web wait until a search and an opened hit. No Improvising: Read Dots. Before Operating, eXamine."),
+            (26.9, END, "REQ-CHEQ'd", "Searched, opened, then the first token. Repeat prompts down 69% across 254 real sessions (AgentsView signals).")]
     for i, (a, b, h, s) in enumerate(caps):
         css.append(fade(f"cap{i}", a, b))
         body.append(f'<g {A(f"cap{i}")}><text class="h" x="{W / 2}" y="528" text-anchor="middle">{h}</text>'
@@ -161,7 +161,7 @@ def main():
     # ---------------- agents
     css.append(kf("sag", [(7.6, "transform:translate(0,0) rotate(0deg)"), (9.6, "transform:translate(0,9px) rotate(3deg)"), (20.2, "transform:translate(0,9px) rotate(3deg)"),
                           (20.7, "transform:translate(0,0) rotate(0deg)")]))
-    sts = [("idle", 0.0, 1.7, "waiting"), ("q", 1.9, 20.1, "what does Dan mean?"), ("ack", 20.3, 21.7, "1 · REQ-CHEQ'd"),
+    sts = [("idle", 0.0, 1.7, "waiting"), ("q", 1.9, 20.1, "what does Dan mean?"), ("ack", 20.3, 21.7, "1 · searched + opened"),
            ("ft", 21.8, 22.7, "2 · first token"), ("wk", 22.8, END, "REQ-CHEQ'd · full context")]
     for nm, ta, tb, _ in sts:
         css.append(kf(f"st_{nm}", [(max(0, ta - 0.15), "opacity:0" if ta > 0 else "opacity:1"), (ta, "opacity:1"), (tb, "opacity:1"), (tb + 0.15, "opacity:0")]))

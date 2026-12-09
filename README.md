@@ -1,12 +1,43 @@
-# R.E.Q. + C.H.E.X.
+# R.E.Q.-C.H.E.Q. (req-cheq)
 
-A small Claude Code plugin that makes the agent check its own session history first.
+A small Claude Code plugin that makes the agent check its own session history in
+[AgentsView](https://github.com/kenn-io/agentsview) before it works, so you stop repeating yourself.
 
-**REQ** = the agent is REQUIRED to give these its attention. **CHEX** = the checks to good work.
+```
+/plugin marketplace add the1truedan/req-cheq
+/plugin install req-chex@req-chex
+```
+
+**REQ** = the agent is REQUIRED to give these its attention. **CHEQ** = the checks to good work.
+(Formerly R.E.Q. + C.H.E.X.; the plugin id, script names and `REQCHEX_*` settings keep the old spelling for now.)
 It exists because a written rule ("search past sessions first") was loaded four ways and still skipped. A hook does not
 skip.
 
-![R.E.Q. + C.H.E.X. diagram](docs/nirdbox.svg)
+![R.E.Q.-C.H.E.Q.: agents wait at the tool toll until they have searched AgentsView and opened a hit](docs/nirdbox.svg)
+
+## Works with AgentsView
+
+req-cheq is a thin gate on top of [AgentsView](https://github.com/kenn-io/agentsview) by Wes McKinney and contributors:
+local-first search over every session of Claude Code, Codex and 50+ other agents. AgentsView already holds the record;
+req-cheq makes the agent read it before it asks you again.
+
+- **Hooks** read the AgentsView HTTP API (`AGENTSVIEW_URL`) for the session-start G.I.S.T. and the per-prompt hits.
+- **The gate** clears only after the agent calls the AgentsView MCP `search_content` (hybrid) on the prompt's own words
+  and opens a hit with `get_messages`.
+
+### What it changed (one user, real sessions)
+
+From AgentsView's own per-session signals, main Claude Code sessions in one project, 2026-09-01 to 2026-12-08:
+
+| Period | Sessions | Prompts | Repeat prompts per 100 | Avg. session health | Compactions per 100 prompts |
+|---|---:|---:|---:|---:|---:|
+| Before req-cheq (to 11/21) | 103 | 5,291 | 1.12 | 79.1 | 2.48 |
+| Hooks only (11/22 to 11/25) | 28 | 979 | 0.51 | 89.4 | 0.51 |
+| Hooks + gate (11/26 on) | 123 | 3,143 | **0.35** | **92.4** | 0.57 |
+
+Repeat prompts (`duplicate_prompt_count`) fell **69%** per prompt and the average health score rose 13 points.
+This is one person's before-and-after, not a controlled test: models and other rules changed over the same weeks, and
+the compaction drop is partly a separate "fresh session at first compaction" rule that started 11/22.
 
 ## Problem
 A written rule ("search past sessions first") was loaded four ways and still skipped. The agent re-asked the user what
@@ -60,7 +91,7 @@ Check the requirements first: `python3 scripts/reqchex.py --doctor`.
 ### Claude Code
 
 ```
-/plugin marketplace add the1truedan/req-chex
+/plugin marketplace add the1truedan/req-cheq
 /plugin install req-chex@req-chex
 ```
 
@@ -69,10 +100,10 @@ Start a new session. The first thing in context should be `== R.E.Q. + C.H.E.X. 
 ### Grok Build, Codex, pi
 
 ```
-git clone https://github.com/the1truedan/req-chex.git
-python3 req-chex/install.py all            # or: grok | codex | pi
-python3 req-chex/install.py all --owner NAME --jobs-url URL
-python3 req-chex/install.py --remove all
+git clone https://github.com/the1truedan/req-cheq.git
+python3 req-cheq/install.py all            # or: grok | codex | pi
+python3 req-cheq/install.py all --owner NAME --jobs-url URL
+python3 req-cheq/install.py --remove all
 ```
 
 | CLI | Where it is wired | How the agent gets it |
@@ -88,8 +119,8 @@ session before you rely on it.
 ### Claude Code from a local clone
 
 ```
-git clone https://github.com/the1truedan/req-chex.git
-claude --plugin-dir ./req-chex
+git clone https://github.com/the1truedan/req-cheq.git
+claude --plugin-dir ./req-cheq
 ```
 
 If the same script is already wired by hand in `~/.claude/settings.json`, remove those two hook entries first, or
