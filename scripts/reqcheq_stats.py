@@ -18,8 +18,6 @@ import bisect, collections, datetime as dt, glob, json, os, re, statistics, subp
 
 HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, ".cache", "req-cheq")
-if not os.path.exists(CACHE) and os.path.isdir(os.path.join(HOME, ".cache", "req-chex")):   # 0.8.0 rename: carry the old ledger over
-    os.rename(os.path.join(HOME, ".cache", "req-chex"), CACHE)
 os.makedirs(CACHE, exist_ok=True)
 API = os.environ.get("AGENTSVIEW_URL", "http://127.0.0.1:8080") + "/api/v1"
 TOOL = re.compile(r'"type":"tool_use","id":"[^"]*","name":"([^"]+)"')

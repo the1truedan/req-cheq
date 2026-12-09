@@ -9,7 +9,6 @@ A small Claude Code plugin that makes the agent check its own session history in
 ```
 
 **REQ** = the agent is REQUIRED to give these its attention. **CHEQ** = the checks to good work.
-(Formerly R.E.Q. + C.H.E.X. / `req-chex`. Moving from it? See [Upgrading from req-chex](#upgrading-from-req-chex).)
 It exists because a written rule ("search past sessions first") was loaded four ways and still skipped. A hook does not
 skip.
 
@@ -101,19 +100,6 @@ Start a new session. The first thing in context should be `== R.E.Q.-C.H.E.Q. G.
 Updates: third-party marketplaces do not auto-update by default. Turn it on under `/plugin` → Marketplaces →
 `req-cheq`, or run `/plugin marketplace update req-cheq` when a new version is out.
 
-### Upgrading from req-chex
-
-```
-/plugin uninstall req-chex@req-chex
-/plugin marketplace remove req-chex
-/plugin marketplace add the1truedan/req-cheq
-/plugin install req-cheq@req-cheq
-```
-
-Old `REQCHEX_*` settings still work (a `REQCHEQ_*` one wins), `scripts/reqchex.py` still runs, the hook ledger moves from
-`~/.cache/req-chex` to `~/.cache/req-cheq` on first run, and `install.py` removes the old Grok/Codex/pi wiring when it
-writes the new one.
-
 ### Grok Build, Codex, pi
 
 ```
@@ -163,7 +149,6 @@ echo '{"cwd":"'$PWD'","prompt":"how did we set up the deploy last time"}' | pyth
 ## The letters
 
 - **R.E.Q.** Required Evidence Query.
-- **C.H.E.X.** (the name before 0.8.0) Cite History, Examine, eXecute.
 - **C.H.E.Q.** Checked History, Entirety Quantified. The stamp: the agent's first line is `REQ-CHEQ'd: <sessions it opened>`; `python3 scripts/reqcheq.py --cheq` prints it as JSON with the quant (the count).
 - **N.I.R.D. B.O.X.** No Improvising: Read Dots. Before Operating, eXamine. The swarm that makes every agent take a knee and start from the same dots.
 - **G.I.S.T.** Goals, In-flight, State, To-do.

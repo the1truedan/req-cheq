@@ -38,19 +38,11 @@ import urllib.parse
 import urllib.request
 
 def _env(name, default):
-    """0.8.0: REQCHEQ_<name>, falling back to the pre-rename REQCHEX_<name>."""
-    return os.environ.get("REQCHEQ_" + name, os.environ.get("REQCHEX_" + name, default))
+    return os.environ.get("REQCHEQ_" + name, default)
 
 
 def _cache():
-    """~/.cache/req-cheq; 0.8.0 moves a pre-rename ~/.cache/req-chex over once so the stats ledger carries on."""
-    new, old = os.path.expanduser("~/.cache/req-cheq"), os.path.expanduser("~/.cache/req-chex")
-    if not os.path.exists(new) and os.path.isdir(old):
-        try:
-            os.rename(old, new)
-        except OSError:
-            return old
-    return new
+    return os.path.expanduser("~/.cache/req-cheq")
 
 
 API = os.environ.get("AGENTSVIEW_URL", "http://127.0.0.1:8080").rstrip("/") + "/api/v1"
@@ -195,7 +187,7 @@ def doctor():
             ("pi", [".pi/agent/settings.json", ".pi/agent/mcp.json", ".pi/agent/mcp-cache.json"], [".pi/agent/extensions/req-cheq.ts"])]
     print("  CLI           AgentsView MCP entry   R.E.Q.-C.H.E.Q. wired")
     for name, mcp, hook in rows:
-        m = any_has(mcp, "agentsview"); h = any(has(p, "reqcheq") or has(p, "req-cheq") or has(p, "reqchex") or has(p, "req-chex") for p in hook)
+        m = any_has(mcp, "agentsview"); h = any(has(p, "reqcheq") or has(p, "req-cheq") for p in hook)
         print(f"  {name:<13} {'found' if m else 'not found':<22} {'yes' if h else 'no'}")
     print(f"  script: {here}")
 

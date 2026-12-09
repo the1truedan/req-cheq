@@ -23,8 +23,6 @@ rq.seen({"session_id": "t", "tool_name": B + "get_messages", "tool_input": {"ses
 import json, re
 m = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../hooks/hooks.json")))["hooks"]["PostToolUse"][0]["matcher"]
 assert re.fullmatch(m, "mcp__agentsview__get_messages") and re.fullmatch(m, B + "get_messages") and not re.fullmatch(m, "mcp__other__get_messages")
-# 0.8.0: pre-rename REQCHEX_* settings still apply when REQCHEQ_* is unset
-os.environ["REQCHEX_OWNER"] = "old"; assert rq._env("OWNER", "user") == "old"; os.environ["REQCHEQ_OWNER"] = "new"; assert rq._env("OWNER", "user") == "new"
 rq.get = lambda u: {}; fresh(); assert go("agentsview down") == 2
 def boom(u): raise OSError
 rq.get = boom; fresh(); assert go("agentsview down") == 0
@@ -32,4 +30,4 @@ import urllib.error
 def teapot(u): raise urllib.error.HTTPError(u, 500, "x", {}, None)
 rq.get = teapot; fresh(); assert go("agentsview down") == 2
 rq.GATE = False; fresh(); assert go() == 0
-print("17 gate checks OK")
+print("16 gate checks OK")

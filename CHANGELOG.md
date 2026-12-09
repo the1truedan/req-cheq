@@ -13,9 +13,7 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 - **Bundled AgentsView MCP server** (`.mcp.json`: `agentsview mcp`). Needs the `agentsview` command on PATH.
 - Plugin icon (`.claude-plugin/icon.png`, the μ cube, 1024 px).
-- Upgrade path: `REQCHEX_*` still read as a fallback, `scripts/reqchex.py` shim, cache folder moved on first run,
-  `install.py` removes the old Grok/Codex/pi files. README "Upgrading from req-chex".
-- 4 gate tests (17 total): bundled tool names clear the gate, the matcher regex, the settings fallback.
+- 3 gate tests (16 total): bundled tool names clear the gate, and the matcher regex.
 
 ## [0.7.1] — 2026-12-08
 

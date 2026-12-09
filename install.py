@@ -32,15 +32,8 @@ def backup(p):
         shutil.copy2(p, p + ".bak-req-cheq-" + time.strftime("%Y%m%d-%H%M%S"))
 
 
-def drop_old(p):
-    """0.8.0 rename: remove the file the pre-rename installer wrote (req-chex.*) so nothing runs twice."""
-    if os.path.exists(p):
-        os.remove(p)
-
-
 def grok(remove):
     p = os.path.join(HOME, ".grok", "hooks", "req-cheq.json")
-    drop_old(os.path.join(HOME, ".grok", "hooks", "req-chex.json"))
     if remove:
         if os.path.exists(p):
             os.remove(p)
@@ -60,7 +53,7 @@ def codex(remove):
     backup(p)
     H = j.setdefault("hooks", {})
     for ev in ("SessionStart", "UserPromptSubmit"):
-        H[ev] = [g for g in H.get(ev, []) if not any(n in h.get("command", "") for n in ("reqcheq.py", "reqchex.py") for h in g.get("hooks", []))]
+        H[ev] = [g for g in H.get(ev, []) if not any(n in h.get("command", "") for n in ("reqcheq.py",) for h in g.get("hooks", []))]
     if not remove:
         H["SessionStart"].append({"hooks": [{"type": "command", "command": CMD + " --gist", "timeout": 10}]})
         H["UserPromptSubmit"].append({"hooks": [{"type": "command", "command": CMD, "timeout": 5}]})
@@ -70,7 +63,6 @@ def codex(remove):
 
 def pi(remove):
     d = os.path.join(HOME, ".pi", "agent", "extensions"); p = os.path.join(d, "req-cheq.ts")
-    drop_old(os.path.join(d, "req-chex.ts"))
     if remove:
         if os.path.exists(p):
             os.remove(p)
