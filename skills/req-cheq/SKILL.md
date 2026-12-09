@@ -1,14 +1,14 @@
 ---
-name: req-chex
-description: R.E.Q. + C.H.E.X. - the required checks before work. Use at the start of any task, when resuming earlier work, when the user asks how something was done before, uses a project term or acronym you do not know, or asks "did we decide X". AgentsView session history is checked first, before local searches, before building anything new, and before asking the user.
+name: req-cheq
+description: R.E.Q.-C.H.E.Q. - the required checks before work. Use at the start of any task, when resuming earlier work, when the user asks how something was done before, uses a project term or acronym you do not know, or asks "did we decide X". AgentsView session history is checked first, before local searches, before building anything new, and before asking the user.
 ---
 
-# R.E.Q. + C.H.E.X.
+# R.E.Q.-C.H.E.Q.
 
-REQ = you are REQUIRED to give these your attention. CHEX = the checks to good work. Run them in this order.
+REQ = you are REQUIRED to give these your attention. CHEQ = the checks to good work. Run them in this order.
 
 ## 1. What just happened
-The session-start block `== R.E.Q. + C.H.E.X. G.I.S.T. ==` lists the newest sessions of this project. Open the newest
+The session-start block `== R.E.Q.-C.H.E.Q. G.I.S.T. ==` lists the newest sessions of this project. Open the newest
 one with the AgentsView MCP (`get_messages`, newest first) and read the user's last asks and the agent's last report.
 Lift the work from there. A half-done session or a stopped job is picked up where it stopped. Do not ask the user for a
 handoff, and do not wait for a handoff file.
@@ -16,7 +16,7 @@ handoff, and do not wait for a handoff file.
 ## 2. Has this step been done before
 Before you choose a script or a method for something that already exists, and before you hand the user a manual step:
 run AgentsView `search_content` with `mode: "hybrid"` for that exact step. Open the best hit with `get_messages`
-(`around` = the hit's ordinal). The per-prompt block `== R.E.Q. + C.H.E.X. ==` gives keyword hits only; the hybrid
+(`around` = the hit's ordinal). The per-prompt block `== R.E.Q.-C.H.E.Q. ==` gives keyword hits only; the hybrid
 (vector) search is your call to make. Cite the session IDs you used.
 
 **New creations are the exception.** When the prompt names a new thing to make (a new name, a new tool, a new page),
@@ -42,7 +42,7 @@ Start your first reply of a task with one line, before any other output:
 
 or, when the prompt names a new thing to make, `REQ-CHEQ'd: new creation, no search`. The stamp means "Required
 Evidence Query: Checked History, Entirety Quantified" (the quant is the count: which sessions, how many). Do not write it
-unless you did the check. For a machine-readable form run `python3 scripts/reqchex.py --cheq`.
+unless you did the check. For a machine-readable form run `python3 scripts/reqcheq.py --cheq`.
 
 ## 5. End so the next session can lift
 End a long session with a plain last report: what is done, what is running and where its log is, what is next. The

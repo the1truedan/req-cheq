@@ -1,7 +1,7 @@
 {
-  "name": "req-chex",
-  "version": "0.7.1",
-  "description": "R.E.Q. + C.H.E.X.: makes the agent check AgentsView session history first. Session start prints the G.I.S.T. of recent sessions, git and jobs; every prompt gets recent sessions and keyword hits; local tools wait until the agent has checked AgentsView on the prompt's own topic.",
+  "name": "req-cheq",
+  "version": "0.8.0",
+  "description": "R.E.Q.-C.H.E.Q.: makes the agent check AgentsView session history first. Session start prints the G.I.S.T. of recent sessions, git and jobs; every prompt gets recent sessions and keyword hits; local tools wait until the agent has checked AgentsView on the prompt's own topic.",
   "author": {
     "name": "the1truedan"
   },

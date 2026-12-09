@@ -5,11 +5,11 @@ A small Claude Code plugin that makes the agent check its own session history in
 
 ```
 /plugin marketplace add the1truedan/req-cheq
-/plugin install req-chex@req-chex
+/plugin install req-cheq@req-cheq
 ```
 
 **REQ** = the agent is REQUIRED to give these its attention. **CHEQ** = the checks to good work.
-(Formerly R.E.Q. + C.H.E.X.; the plugin id, script names and `REQCHEX_*` settings keep the old spelling for now.)
+(Formerly R.E.Q. + C.H.E.X. / `req-chex`. Moving from it? See [Upgrading from req-chex](#upgrading-from-req-chex).)
 It exists because a written rule ("search past sessions first") was loaded four ways and still skipped. A hook does not
 skip.
 
@@ -70,32 +70,49 @@ the record already held, re-diagnosed solved problems, and needed a handoff file
 | Session start | **G.I.S.T.**: the last sessions of this project (id, name, end time, the user's last asks, the agent's last report), git branch / changed files / last commit, and live job states if you set a job endpoint. About 3,900 characters. |
 | Every prompt | The most recent sessions plus up to 3 keyword hits for the prompt. About 1,000 characters. |
 | Before a tool (0.7.0) | **The gate.** Local, web, browser, Agent, Artifact and question tools wait until the agent has searched AgentsView **on this prompt's words** and opened a hit. A search with no hits clears it. An off-topic search, a typed `checked` tag or a repeated call does not. For a new creation, the agent tags the call (`# req-cheq: new <thing>`, naming something in the prompt), and the tag is ledgered. |
-| Any time | The `req-chex` skill: the order of the checks (what just happened, has this step been done before, history against live state for follow-up questions, do not ask what the record holds, end with a plain last report). |
+| Any time | The `req-cheq` skill: the order of the checks (what just happened, has this step been done before, history against live state for follow-up questions, do not ask what the record holds, end with a plain last report). |
 
 A new session lifts the work from the G.I.S.T., so a handoff file is not needed.
 
 ## Requirements
 
 - **AgentsView** running on the machine (default `http://127.0.0.1:8080`). The hooks read its HTTP API.
-- **AgentsView MCP server** added to Claude Code. The skill tells the agent to use its `search_content`
-  (`mode: "hybrid"`) and `get_messages` tools. Without the MCP server the hooks still print, but the agent cannot open
-  the sessions they point to.
+- **The AgentsView MCP server.** The plugin brings its own (`.mcp.json`: `agentsview mcp`), so the `agentsview` command
+  must be on your `PATH` (`brew install --cask agentsview`, or see the AgentsView README). Its tools show up as
+  `mcp__plugin_req-cheq_agentsview__*`, and the gate accepts those and a hand-added `agentsview` server alike. If you
+  already added AgentsView MCP yourself, both run; disable one in `/mcp` if you like.
 - `python3` (standard library only) and `git`.
 - Optional: a token wrapper for shell output such as `rtk`, installed and hooked on its own. This plugin does not
   install or configure it.
 
 ## Install
 
-Check the requirements first: `python3 scripts/reqchex.py --doctor`.
+Check the requirements first: `python3 scripts/reqcheq.py --doctor`.
 
 ### Claude Code
 
 ```
 /plugin marketplace add the1truedan/req-cheq
-/plugin install req-chex@req-chex
+/plugin install req-cheq@req-cheq
 ```
 
-Start a new session. The first thing in context should be `== R.E.Q. + C.H.E.X. G.I.S.T. ==`.
+Start a new session. The first thing in context should be `== R.E.Q.-C.H.E.Q. G.I.S.T. ==`.
+
+Updates: third-party marketplaces do not auto-update by default. Turn it on under `/plugin` → Marketplaces →
+`req-cheq`, or run `/plugin marketplace update req-cheq` when a new version is out.
+
+### Upgrading from req-chex
+
+```
+/plugin uninstall req-chex@req-chex
+/plugin marketplace remove req-chex
+/plugin marketplace add the1truedan/req-cheq
+/plugin install req-cheq@req-cheq
+```
+
+Old `REQCHEX_*` settings still work (a `REQCHEQ_*` one wins), `scripts/reqchex.py` still runs, the hook ledger moves from
+`~/.cache/req-chex` to `~/.cache/req-cheq` on first run, and `install.py` removes the old Grok/Codex/pi wiring when it
+writes the new one.
 
 ### Grok Build, Codex, pi
 
@@ -108,9 +125,9 @@ python3 req-cheq/install.py --remove all
 
 | CLI | Where it is wired | How the agent gets it |
 |---|---|---|
-| Grok Build | `~/.grok/hooks/req-chex.json` | G.I.S.T. as `additionalContext` on the first tool call of a session. Grok does not pass session-start or prompt hook output to the model, so there is no per-prompt block. |
+| Grok Build | `~/.grok/hooks/req-cheq.json` | G.I.S.T. as `additionalContext` on the first tool call of a session. Grok does not pass session-start or prompt hook output to the model, so there is no per-prompt block. |
 | Codex | `~/.codex/hooks.json` (backup made) | SessionStart G.I.S.T. and a per-prompt block. |
-| pi / Oh My Pi | `~/.pi/agent/extensions/req-chex.ts` | A hidden message before each agent run: G.I.S.T. first, per-prompt block after. |
+| pi / Oh My Pi | `~/.pi/agent/extensions/req-cheq.ts` | A hidden message before each agent run: G.I.S.T. first, per-prompt block after. |
 
 Each CLI also needs the AgentsView MCP server in its own config, or the agent cannot open the sessions it is pointed to.
 The Grok, Codex and pi wiring is written from each CLI's hook documentation and type definitions; test it in a live
@@ -131,23 +148,23 @@ every block prints twice.
 | Variable | Default | Meaning |
 |---|---|---|
 | `AGENTSVIEW_URL` | `http://127.0.0.1:8080` | AgentsView daemon |
-| `REQCHEX_JOBS_URL` | unset | JSON endpoint returning `{"jobs":[{"label","host","state"}]}`; adds a live jobs line |
-| `REQCHEX_OWNER` | `user` | how the user is named in the G.I.S.T. |
-| `REQCHEX_RECENT` | `3` | how many recent sessions to show |
-| `REQCHEX_GATE` | `1` | `0` turns the 0.5.0 gate off (local tools are never blocked) |
+| `REQCHEQ_JOBS_URL` | unset | JSON endpoint returning `{"jobs":[{"label","host","state"}]}`; adds a live jobs line |
+| `REQCHEQ_OWNER` | `user` | how the user is named in the G.I.S.T. |
+| `REQCHEQ_RECENT` | `3` | how many recent sessions to show |
+| `REQCHEQ_GATE` | `1` | `0` turns the 0.5.0 gate off (local tools are never blocked) |
 
 ## Test without Claude Code
 
 ```
-echo '{"cwd":"'$PWD'","session_id":"x"}' | python3 scripts/reqchex.py --gist
-echo '{"cwd":"'$PWD'","prompt":"how did we set up the deploy last time"}' | python3 scripts/reqchex.py
+echo '{"cwd":"'$PWD'","session_id":"x"}' | python3 scripts/reqcheq.py --gist
+echo '{"cwd":"'$PWD'","prompt":"how did we set up the deploy last time"}' | python3 scripts/reqcheq.py
 ```
 
 ## The letters
 
 - **R.E.Q.** Required Evidence Query.
-- **C.H.E.X.** Cite History, Examine, eXecute.
-- **C.H.E.Q.** Checked History, Entirety Quantified. The stamp: the agent's first line is `REQ-CHEQ'd: <sessions it opened>`; `python3 scripts/reqchex.py --cheq` prints it as JSON with the quant (the count).
+- **C.H.E.X.** (the name before 0.8.0) Cite History, Examine, eXecute.
+- **C.H.E.Q.** Checked History, Entirety Quantified. The stamp: the agent's first line is `REQ-CHEQ'd: <sessions it opened>`; `python3 scripts/reqcheq.py --cheq` prints it as JSON with the quant (the count).
 - **N.I.R.D. B.O.X.** No Improvising: Read Dots. Before Operating, eXamine. The swarm that makes every agent take a knee and start from the same dots.
 - **G.I.S.T.** Goals, In-flight, State, To-do.
 - **D.A.N.S.P.L.A.I.N.** Dan Again Narrates Something Previously Logged: A.I. Nudge (Nagging, when one is not enough).
@@ -167,7 +184,7 @@ MIT. See [LICENSE](LICENSE).
   that text leaves the machine, the same as when the agent reads a session through the MCP server.
 - A session that ends without a plain last report gives a weak G.I.S.T.
 - The context hooks never block: if AgentsView does not answer, the prompt block prints nothing and the G.I.S.T. says so.
-- The gate does block, by design. It proves a record was opened, not that it was understood. If AgentsView is down, tag the call `# req-cheq: agentsview down`, or set `REQCHEX_GATE=0`.
+- The gate does block, by design. It proves a record was opened, not that it was understood. If AgentsView is down, tag the call `# req-cheq: agentsview down`, or set `REQCHEQ_GATE=0`.
 - "On topic" is a keyword overlap with the prompt's top 5 terms, not a judgement of the search's quality.
 
 ---

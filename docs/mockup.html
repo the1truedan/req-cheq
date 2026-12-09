@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>R.E.Q. + C.H.E.X. · check the record before the first token</title>
+<title>R.E.Q.-C.H.E.Q. · check the record before the first token</title>
 <style>
 :root{--bg:#0a0b16;--panel:#13152b;--panel2:#171a35;--line:#262a52;--fg:#e4e2fb;--dim:#8b88b5;--dimmer:#5b5885;--accent:#7c6fff;--soft:#a79bff;--mu:#39d98a;--hot:#ff7a59}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -42,11 +42,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 48px;color:var(--dim);fon
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.term .l{opacity:1}}
 </style></head><body><div class="grid-bg"></div>
 <div class="wrap">
-<nav><b>R.E.Q. + C.H.E.X.</b><span></span><a href="#stats">stats</a><a href="#how">how</a><a href="#install">install</a><a href="#clis">CLIs</a><a href="index.html">the story</a></nav>
+<nav><b>R.E.Q.-C.H.E.Q.</b><span></span><a href="#stats">stats</a><a href="#how">how</a><a href="#install">install</a><a href="#clis">CLIs</a><a href="index.html">the story</a></nav>
 <div class="hero">
  <div><div class="tag">Claude Code plugin · MIT · needs AgentsView</div>
   <h1>Your agent already did this.<br><i>Make it check.</i></h1>
-  <p class="sub">R.E.Q. + C.H.E.X. puts your last sessions in front of the model before its first token, and stops the first tool call until it has searched the record. No handoff files. No explaining it again.</p>
+  <p class="sub">R.E.Q.-C.H.E.Q. puts your last sessions in front of the model before its first token, and stops the first tool call until it has searched the record. No handoff files. No explaining it again.</p>
   <div class="cta"><a class="btn go" href="#install">Install</a><a class="btn" href="#stats">See the numbers</a></div></div>
  <div class="term"><div class="bar"><u></u><u></u><u></u></div><pre id="term"></pre></div>
 </div>
@@ -55,8 +55,8 @@ footer{border-top:1px solid var(--line);padding:34px 0 48px;color:var(--dim);fon
 <section id="stats"><div class="wrap"><h2>Stats</h2><h3>One command reads your own history and tells you how often the record was checked first.</h3>
  <div class="kpis" id="kpis"></div><div class="bars" id="bars"></div>
  <p class="note" id="statnote"></p>
- <pre class="code">python3 scripts/reqchex_stats.py            <s># text report</s>
-python3 scripts/reqchex_stats.py --json     <s># same numbers for a page or another tool</s></pre></div></section>
+ <pre class="code">python3 scripts/reqcheq_stats.py            <s># text report</s>
+python3 scripts/reqcheq_stats.py --json     <s># same numbers for a page or another tool</s></pre></div></section>
 
 <section id="how"><div class="wrap"><h2>Before the first token</h2><h3>Four steps happen before the model writes a word.</h3>
  <div class="flow"><div class="dot"></div>
@@ -67,16 +67,16 @@ python3 scripts/reqchex_stats.py --json     <s># same numbers for a page or anot
   <div class="node"><b>5 · REQ-CHEQ'd</b><span>The reply opens with the session ids it read. Then work.</span></div></div>
  <div class="cards" style="margin-top:26px">
   <div class="card"><b>R.E.Q.</b><p>Required Evidence Query.</p></div>
-  <div class="card"><b>C.H.E.X.</b><p>Cite History, Examine, eXecute.</p></div>
+  <div class="card"><b>C.H.E.Q.</b><p>Cite History, Examine, eXecute.</p></div>
   <div class="card"><b>C.H.E.Q.</b><p>Checked History, Entirety Quantified. The stamp on the reply.</p></div>
   <div class="card"><b>G.I.S.T.</b><p>Goals, In-flight, State, To-do. It replaces the handoff file.</p></div>
   <div class="card"><b>D.A.N.S.P.L.A.I.N.</b><p>Dan Again Narrates Something Previously Logged: A.I. Nudge. The thing this ends.</p></div>
   <div class="card"><b>N.I.R.D. B.O.X.</b><p>No Improvising: Read Dots. Before Operating, eXamine.</p></div></div></div></section>
 
 <section id="install"><div class="wrap"><h2>Install</h2><h3>Two commands in Claude Code.</h3>
-<pre class="code">/plugin marketplace add the1truedan/req-chex
-/plugin install req-chex@req-chex
-python3 scripts/reqchex.py --doctor         <s># checks AgentsView, the MCP entry and each CLI's wiring</s></pre>
+<pre class="code">/plugin marketplace add the1truedan/req-cheq
+/plugin install req-cheq@req-cheq
+python3 scripts/reqcheq.py --doctor         <s># checks AgentsView, the MCP entry and each CLI's wiring</s></pre>
 <p class="note">Needs AgentsView running on this machine with its MCP server added to your CLI. Python 3.9+, no packages.</p></div></section>
 
 <section id="clis"><div class="wrap"><h2>CLIs</h2><h3>One script, wired where each tool allows it.</h3>
@@ -87,12 +87,12 @@ python3 scripts/reqchex.py --doctor         <s># checks AgentsView, the MCP entr
 <tr><td>pi</td><td class="ok">extension written</td><td class="ok">extension written</td><td class="soon">not yet</td></tr></table>
 <p class="note">"Written" means installed by <code>install.py</code> and not yet proven in a live session of that tool.</p></div></section>
 
-<footer><div class="wrap"><b>M.A.N.A.G.E.R. LLC</b> · MIT license · <a href="https://github.com/the1truedan/req-chex">github.com/the1truedan/req-chex</a>
+<footer><div class="wrap"><b>M.A.N.A.G.E.R. LLC</b> · MIT license · <a href="https://github.com/the1truedan/req-cheq">github.com/the1truedan/req-cheq</a>
 <div class="credo">WE MUST PREPARE FOR THE CARE WHEN WE CANNOT BE THERE</div></div></footer>
 
 <script id="stats-data" type="application/json">{"generated": "2026-11-23 00:54", "since": "2026-11-01", "transcripts": {"files": 126, "prompts_with_tools": 1801, "tool_calls": 20492, "agentsview_calls": 310, "req_cheq_first": 50, "req_cheq_rate_pct": 2.8, "checked_later": 55, "never_checked": 1696, "calls_before_check_total": 18930, "calls_before_check_median": 6}, "by_month": {"2026-11": {"prompts": 1801, "req_cheq_rate_pct": 2.8}}, "codeburn": {"spend_by_bucket": {"never checked": 84.11, "no transcript": 5.48, "after a later check": 3.63, "checked first": 3.13, "before a later check": 1.91, "no tool used": 1.73}}, "usage": {}, "rtk": {"commands": 4285, "tokens_in": 1077928, "tokens_saved": 497559, "saved_pct": 46.2}, "hook": {"since": "2026-11-23T00:52:58", "runs": 2, "stops": 0, "by_mode": {"prompt": {"n": 2, "avg_chars": 448, "approx_tokens_each": 112}}}}</script>
 <script>
-const T=[["u","$ claude"],["u","> pull the gps from the phone for the last errand days"],["",""],["p","== R.E.Q. + C.H.E.X. G.I.S.T. =="],["","recent: 467796a9 \"overnight jobs\" · 6f956930 \"face chain\""],["","hit: 11/22 ord 348  Timeline export over adb ..."],["",""],["h","stop: no AgentsView search yet on this prompt"],["","agentsview.search_content(\"timeline export\")  -> 3 hits"],["","agentsview.get_messages(467796a9, around 348)"],["",""],["g","REQ-CHEQ'd: 467796a9, 6f956930"],["u","Using the Timeline export from 11/22. Running it now."]];
+const T=[["u","$ claude"],["u","> pull the gps from the phone for the last errand days"],["",""],["p","== R.E.Q.-C.H.E.Q. G.I.S.T. =="],["","recent: 467796a9 \"overnight jobs\" · 6f956930 \"face chain\""],["","hit: 11/22 ord 348  Timeline export over adb ..."],["",""],["h","stop: no AgentsView search yet on this prompt"],["","agentsview.search_content(\"timeline export\")  -> 3 hits"],["","agentsview.get_messages(467796a9, around 348)"],["",""],["g","REQ-CHEQ'd: 467796a9, 6f956930"],["u","Using the Timeline export from 11/22. Running it now."]];
 const el=document.getElementById('term');let d=0;T.forEach(([c,t])=>{const s=document.createElement('span');s.className='l '+c;s.style.animationDelay=(d+=t?0.55:0.15)+'s';s.textContent=t+'\n';el.appendChild(s)});
 const cu=document.createElement('span');cu.className='cur';el.appendChild(cu);
 const S=JSON.parse(document.getElementById('stats-data').textContent||'{}'),f=n=>Number(n).toLocaleString('en-US');
@@ -103,5 +103,5 @@ if(S.transcripts){const t=S.transcripts,c=S.codeburn||{},r=S.rtk||{},b=c.spend_b
  document.getElementById('bars').innerHTML=(c.spend_by_bucket?[['checked first',b['checked first']||0,'good'],['after a later check',b['after a later check']||0,'good'],['before a later check',b['before a later check']||0,'bad'],['never checked',b['never checked']||0,'bad']].map(a=>row(...a)).join(''):'<span class="note">codeburn not installed: no spend split.</span>');
  document.getElementById('statnote').textContent=`Share of spend by whether the record had been checked, ${S.since} through ${S.generated.slice(0,10)}: ${f(t.prompts_with_tools)} prompts, ${f(t.tool_calls)} tool calls, one machine. A prompt that needed no history counts as "never checked" too, so this is the ceiling of what a check could touch, not money saved. The stop went live at the end of this period.`;
  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){document.querySelectorAll('.bar-row i').forEach(i=>i.style.width=i.dataset.w+'%');o.disconnect()}}).observe(document.getElementById('bars'));
-}else document.getElementById('kpis').innerHTML='<span class="note">Run scripts/reqchex_stats.py --bake docs/mockup.html to fill this panel.</span>';
+}else document.getElementById('kpis').innerHTML='<span class="note">Run scripts/reqcheq_stats.py --bake docs/mockup.html to fill this panel.</span>';
 </script></body></html>

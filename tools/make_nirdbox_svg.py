@@ -5,7 +5,7 @@
                          the files. Each trip costs tokens, comes back empty, and is tried anew. Dan dansplains;
                          it bounces off. The agents sag.
   The light bulb.        The record already holds it (AgentsView).
-  Act 2, N.I.R.D. B.O.X. Dan prompts again. The dots head for the toll; the nudger (R.E.Q. + C.H.E.X.) has the gates
+  Act 2, N.I.R.D. B.O.X. Dan prompts again. The dots head for the toll; the nudger (R.E.Q.-C.H.E.Q.) has the gates
                          down and sends them to AgentsView, which fires the context back at each agent. Each agent
                          acknowledges the record BEFORE its first token, then works with full context: the same dots
                          under every agent, and a token meter that stays low.
@@ -97,7 +97,7 @@ def main():
                             (END, "opacity:1;transform:scale(1)"), (DUR - 0.2, "opacity:0;transform:scale(1)")]))
     css.append(kf("nudgeb", [(17.6, "transform:translateY(0)"), (17.9, "transform:translateY(7px)"), (18.3, "transform:translateY(0)"), (18.7, "transform:translateY(7px)"), (19.1, "transform:translateY(0)")]))
     body.append(f'<g transform="translate({TOLL_X + 92} 104)"><g {A("nudge", "fb")}><g class="a" style="animation-name:nudgeb">'
-                '<rect class="coolbg" x="-74" y="-17" width="148" height="34" rx="8"/><text class="yt" x="0" y="-1" text-anchor="middle">R.E.Q. + C.H.E.X.</text>'
+                '<rect class="coolbg" x="-74" y="-17" width="148" height="34" rx="8"/><text class="yt" x="0" y="-1" text-anchor="middle">R.E.Q.-C.H.E.Q.</text>'
                 '<text class="yt2" x="0" y="11" text-anchor="middle">the nudger: record first</text>'
                 '<path class="cool ln" d="M-62 26 l-22 26 m0 0 l2 -11 m-2 11 l11 -3" fill="none"/></g></g></g>')
 
@@ -250,7 +250,7 @@ def main():
            '<title id="t">From dansplain to N.I.R.D. B.O.X.</title>'
            '<desc id="d">Act one: Dan prompts three command-line agents. Their questions go out through a tool toll to the internet and the files. '
            'Each trip adds to a token meter and comes back empty, and is tried again, while Dan repeats himself and it bounces off. '
-           'A light bulb comes on: the record is in AgentsView. Act two: Dan prompts again. The toll gates are down; a nudger named R.E.Q. + C.H.E.X. '
+           'A light bulb comes on: the record is in AgentsView. Act two: Dan prompts again. The toll gates are down; a nudger named R.E.Q.-C.H.E.Q. '
            'sends the questions to AgentsView, which fires the context back to each agent. Each agent acknowledges the record before its first token '
            'and works with full context. The same row of dots sits under every agent and the token meter stays low.</desc>'
            f'<style>{style}</style><rect width="{W}" height="{H}" fill="var(--bg)"/>' + "".join(body) + "".join(top) + "</svg>")

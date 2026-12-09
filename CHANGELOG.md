@@ -3,6 +3,20 @@
 All notable changes to **R.E.Q. + C.H.E.X.** are documented here.
 Format inspired by [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.8.0] — 2026-12-08 — req-cheq
+
+### Changed
+- **Renamed** to req-cheq everywhere: plugin and marketplace id `req-cheq@req-cheq`, skill `req-cheq`, `scripts/reqcheq.py`,
+  `scripts/reqcheq_stats.py`, `REQCHEQ_*` settings, `~/.cache/req-cheq`, R.E.Q.-C.H.E.Q. in all output and art.
+- PostToolUse matcher also takes `mcp__plugin_req-cheq_agentsview__*`, so the bundled server's searches count.
+
+### Added
+- **Bundled AgentsView MCP server** (`.mcp.json`: `agentsview mcp`). Needs the `agentsview` command on PATH.
+- Plugin icon (`.claude-plugin/icon.png`, the μ cube, 1024 px).
+- Upgrade path: `REQCHEX_*` still read as a fallback, `scripts/reqchex.py` shim, cache folder moved on first run,
+  `install.py` removes the old Grok/Codex/pi files. README "Upgrading from req-chex".
+- 4 gate tests (17 total): bundled tool names clear the gate, the matcher regex, the settings fallback.
+
 ## [0.7.1] — 2026-12-08
 
 ### Changed

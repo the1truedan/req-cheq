@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqchex.py\" --gist",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --gist",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqchex.py\"",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\"",
             "timeout": 5
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqchex.py\" --bump",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --bump",
             "timeout": 5
           }
         ]
@@ -36,11 +36,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__agentsview__.*",
+        "matcher": "mcp__agentsview__.*|mcp__plugin_req-cheq_agentsview__.*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqchex.py\" --seen",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --seen",
             "timeout": 5
           }
         ]

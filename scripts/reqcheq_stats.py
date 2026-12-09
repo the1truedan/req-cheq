@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""R.E.Q. + C.H.E.X. stats: how often the record was checked first, and what was spent before it was.
+"""R.E.Q.-C.H.E.Q. stats: how often the record was checked first, and what was spent before it was.
 
 Reads only what is already on this machine (stdlib only, streams files, small memory):
   transcripts   ~/.claude/projects/*/*.jsonl                 every tool call, in order, per prompt
   codeburn      `codeburn export -f json` (if installed)     cost of every API call, joined to the prompts by time
   AgentsView    http://127.0.0.1:8080/api/v1/usage/summary   tokens and list-price cost, all agents
   rtk           `rtk gain -f json` (if installed)            tokens trimmed from command output
-  hook ledger   ~/.cache/req-chex/ledger.tsv                 what the hook put in front of the model before its first token
+  hook ledger   ~/.cache/req-cheq/ledger.tsv                 what the hook put in front of the model before its first token
 
 REQ-CHEQ rate   of the prompts that led to any tool call, the share whose FIRST tool call was an AgentsView call.
 Spend buckets   checked first / spent before a later check / never checked. Counts from the record, not a claim of money
                 saved: a prompt that needed no history lands in "never checked" the same as one that did.
 
-  python3 scripts/reqchex_stats.py [--since 2026-11-01] [--json | --bake docs/mockup.html]
+  python3 scripts/reqcheq_stats.py [--since 2026-11-01] [--json | --bake docs/mockup.html]
 """
 import bisect, collections, datetime as dt, glob, json, os, re, statistics, subprocess, sys, urllib.request
 
 HOME = os.path.expanduser("~")
-CACHE = os.path.join(HOME, ".cache", "req-chex"); os.makedirs(CACHE, exist_ok=True)
+CACHE = os.path.join(HOME, ".cache", "req-cheq")
+if not os.path.exists(CACHE) and os.path.isdir(os.path.join(HOME, ".cache", "req-chex")):   # 0.8.0 rename: carry the old ledger over
+    os.rename(os.path.join(HOME, ".cache", "req-chex"), CACHE)
+os.makedirs(CACHE, exist_ok=True)
 API = os.environ.get("AGENTSVIEW_URL", "http://127.0.0.1:8080") + "/api/v1"
 TOOL = re.compile(r'"type":"tool_use","id":"[^"]*","name":"([^"]+)"')
 TS = re.compile(r'"timestamp":"([0-9T:.\-]+)Z?"')
@@ -37,7 +40,7 @@ def scan_file(path):
             if cur is None or '"tool_use"' not in line:
                 continue
             for name in TOOL.findall(line):
-                is_av = name.startswith(AV)
+                is_av = name.startswith(AV) or name.startswith("mcp__plugin_req-cheq_agentsview__")
                 if is_av and cur[3] == 0:
                     m = TS.search(line); cur[5] = m.group(1) if m else ""
                     if cur[2] == 0:
@@ -148,7 +151,7 @@ def main():
     if "--json" in sys.argv:
         print(json.dumps(R, indent=1)); return
     t, c, u, k, h = R["transcripts"], R["codeburn"], R["usage"], R["rtk"], R["hook"]
-    print(f"R.E.Q. + C.H.E.X. stats, {R['since']} through {R['generated']}")
+    print(f"R.E.Q.-C.H.E.Q. stats, {R['since']} through {R['generated']}")
     print(f"  prompts that used a tool      {t['prompts_with_tools']:,} ({t['tool_calls']:,} tool calls, {t['files']:,} Claude Code transcripts)")
     print(f"  REQ-CHEQ'd first              {t['req_cheq_first']:,} ({t['req_cheq_rate_pct']}%) · checked later {t['checked_later']:,} · never {t['never_checked']:,}")
     print(f"  tool calls before the check   {t['calls_before_check_total']:,} total, median {t['calls_before_check_median']} per prompt · AgentsView calls {t['agentsview_calls']:,}")
