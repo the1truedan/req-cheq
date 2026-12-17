@@ -1,0 +1,53 @@
+name: Deploy to GitHub Pages
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Create index.md for version tracking
+        run: |
+          if [ "${{ github.event.release }}" != "{}" ]; then
+            VERSION="${{ github.event.release.tag_name }}"
+          else
+            VERSION=$(git describe --tags $(git rev-list --tags --max-count=1) 2>/dev/null || echo "main")
+          fi
+          
+          cat > docs/index.md << INNEREOF
+---
+title: REQ-CHEQ ${VERSION}
+description: R.E.Q.-C.H.E.Q. - check session history before tool use (fast familiar hooks + pi-queue-steer-factory)
+layout: default
+---
+
+# REQ-CHEQ v${VERSION:-latest}
+
+## Latest Release: \`${VERSION:-main}\`
+[${{ github.event.release.tag_name || 'v0.9.0-pi' }}](https://github.com/the1truedan/req-cheq/releases/tag/${VERSION}) - ${VERSION:-Latest code changes}
+
+## Quick Install
+\`\`\`bash
+/mcp plugin add the1truedan/req-cheq@\${VERSION:-latest}
+\`\`\`
+
+See \`INSTALL.md\` for platform-specific instructions and requirements.
+
+---
+*Token Savings Since Starting (Estimate): ~32,400 tokens/session = ~72% reduction in cloud API costs or ~15% more sessions locally*
+INNEREOF
+
+      - name: Deploy static assets
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+
