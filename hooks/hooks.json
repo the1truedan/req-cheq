@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --gist",
+            "command": "$FAMILIAR_HOOK reqcheq --gist || python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --gist",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\"",
+            "command": "$FAMILIAR_HOOK reqcheq --bump || python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\"",
             "timeout": 5
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --bump",
+            "command": "$FAMILIAR_HOOK reqcheq --bump || python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --bump",
             "timeout": 5
           }
         ]
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --seen",
+            "command": "$FAMILIAR_HOOK reqcheq --seen || python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/reqcheq.py\" --seen",
             "timeout": 5
           }
         ]
